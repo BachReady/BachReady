@@ -8,8 +8,12 @@ import {
   toggleRequiresPhoto,
   updateProperty,
 } from "./actions";
+import { deactivateVendor } from "./vendor-actions";
+import { AddVendorForm } from "./add-vendor-form";
+import { createBooking } from "./booking-actions";
 
 type Params = Promise<{ id: string }>;
+type SearchParams = Promise<{ error?: string }>;
 
 type ChecklistItem = {
   id: string;
@@ -18,12 +22,29 @@ type ChecklistItem = {
   sort_order: number;
 };
 
+type VendorRow = {
+  id: string;
+  account_id: string;
+  accounts: { email: string } | null;
+};
+
+type BookingRow = {
+  id: string;
+  guest_name: string;
+  arrival_at: string;
+  departure_at: string;
+  task_runs: { done: boolean }[];
+};
+
 export default async function PropertyDetailPage({
   params,
+  searchParams,
 }: {
   params: Params;
+  searchParams: SearchParams;
 }) {
   const { id } = await params;
+  const { error } = await searchParams;
   const supabase = await createClient();
 
   const { data: property } = await supabase
@@ -43,6 +64,22 @@ export default async function PropertyDetailPage({
   const cleaning = (items ?? []).filter((i) => i.label === "cleaning");
   const inspection = (items ?? []).filter((i) => i.label === "inspection");
 
+  const { data: vendorRows } = await supabase
+    .from("property_vendors")
+    .select("id, account_id, accounts(email)")
+    .eq("property_id", id)
+    .eq("active", true);
+
+  const vendors = (vendorRows ?? []) as unknown as VendorRow[];
+
+  const { data: bookingRows } = await supabase
+    .from("bookings")
+    .select("id, guest_name, arrival_at, departure_at, task_runs(done)")
+    .eq("property_id", id)
+    .order("arrival_at", { ascending: false });
+
+  const bookings = (bookingRows ?? []) as unknown as BookingRow[];
+
   return (
     <div className="flex flex-col gap-8">
       <div>
@@ -51,6 +88,10 @@ export default async function PropertyDetailPage({
         </Link>
         <h1 className="mt-1 text-xl font-semibold">{property.name}</h1>
       </div>
+
+      {error && (
+        <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>
+      )}
 
       <section className="rounded border border-neutral-200 bg-white p-4">
         <h2 className="mb-3 text-sm font-medium text-neutral-700">
@@ -106,6 +147,106 @@ export default async function PropertyDetailPage({
         title="Inspection checklist"
         items={inspection}
       />
+
+      <section className="rounded border border-neutral-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-medium text-neutral-700">Vendors</h2>
+
+        <ul className="mb-4 flex flex-col gap-2">
+          {vendors.map((v) => (
+            <li
+              key={v.id}
+              className="flex items-center justify-between rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
+            >
+              <span className="text-sm">{v.accounts?.email}</span>
+              <form action={deactivateVendor.bind(null, property.id, v.id)}>
+                <button
+                  type="submit"
+                  className="text-xs text-neutral-400 hover:text-red-600"
+                >
+                  Remove
+                </button>
+              </form>
+            </li>
+          ))}
+          {vendors.length === 0 && (
+            <p className="text-sm text-neutral-500">
+              No vendor assigned yet.
+            </p>
+          )}
+        </ul>
+
+        <AddVendorForm propertyId={property.id} />
+      </section>
+
+      <section className="rounded border border-neutral-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-medium text-neutral-700">
+          Bookings
+        </h2>
+
+        <ul className="mb-4 flex flex-col gap-2">
+          {bookings.map((b) => {
+            const total = b.task_runs.length;
+            const done = b.task_runs.filter((t) => t.done).length;
+            return (
+              <li
+                key={b.id}
+                className="flex items-center justify-between rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
+              >
+                <div>
+                  <p className="text-sm font-medium">{b.guest_name}</p>
+                  <p className="text-xs text-neutral-500">
+                    {b.arrival_at} &rarr; {b.departure_at}
+                  </p>
+                </div>
+                <span className="text-xs text-neutral-500">
+                  {done}/{total} tasks done
+                </span>
+              </li>
+            );
+          })}
+          {bookings.length === 0 && (
+            <p className="text-sm text-neutral-500">No bookings yet.</p>
+          )}
+        </ul>
+
+        <form
+          action={createBooking.bind(null, property.id)}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label className="flex flex-col gap-1 text-sm">
+            Guest name
+            <input
+              name="guest_name"
+              required
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Arrival
+            <input
+              name="arrival_at"
+              type="date"
+              required
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Departure
+            <input
+              name="departure_at"
+              type="date"
+              required
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <button
+            type="submit"
+            className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            Add booking
+          </button>
+        </form>
+      </section>
     </div>
   );
 }

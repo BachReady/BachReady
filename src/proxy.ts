@@ -38,8 +38,10 @@ export async function proxy(request: NextRequest) {
   }
 
   if (user && isAuthRoute) {
+    // Role-based landing (PM vs vendor) is resolved by the root page, not
+    // here, to avoid a DB query on every request.
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = "/";
     return NextResponse.redirect(url);
   }
 

@@ -17,6 +17,16 @@ export default async function AppLayout({
     redirect("/login");
   }
 
+  const { data: account } = await supabase
+    .from("accounts")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (account?.role === "vendor") {
+    redirect("/vendor");
+  }
+
   return (
     <div className="min-h-screen bg-neutral-50">
       <header className="border-b border-neutral-200 bg-white">
@@ -24,6 +34,7 @@ export default async function AppLayout({
           <nav className="flex gap-4 text-sm font-medium text-neutral-700">
             <Link href="/dashboard">Dashboard</Link>
             <Link href="/properties">Properties</Link>
+            <Link href="/reviews">Reviews</Link>
           </nav>
           <form action={signOut}>
             <button
