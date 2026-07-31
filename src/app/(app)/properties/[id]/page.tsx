@@ -1,0 +1,228 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import {
+  addChecklistItem,
+  deleteChecklistItem,
+  moveChecklistItem,
+  toggleRequiresPhoto,
+  updateProperty,
+} from "./actions";
+
+type Params = Promise<{ id: string }>;
+
+type ChecklistItem = {
+  id: string;
+  item_text: string;
+  requires_photo: boolean;
+  sort_order: number;
+};
+
+export default async function PropertyDetailPage({
+  params,
+}: {
+  params: Params;
+}) {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data: property } = await supabase
+    .from("properties")
+    .select("id, name, suburb, region")
+    .eq("id", id)
+    .single();
+
+  if (!property) notFound();
+
+  const { data: items } = await supabase
+    .from("checklist_templates")
+    .select("id, label, item_text, requires_photo, sort_order")
+    .eq("property_id", id)
+    .order("sort_order", { ascending: true });
+
+  const cleaning = (items ?? []).filter((i) => i.label === "cleaning");
+  const inspection = (items ?? []).filter((i) => i.label === "inspection");
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <Link href="/properties" className="text-sm text-neutral-500">
+          &larr; Properties
+        </Link>
+        <h1 className="mt-1 text-xl font-semibold">{property.name}</h1>
+      </div>
+
+      <section className="rounded border border-neutral-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-medium text-neutral-700">
+          Property details
+        </h2>
+        <form
+          action={updateProperty.bind(null, property.id)}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label className="flex flex-col gap-1 text-sm">
+            Name
+            <input
+              name="name"
+              defaultValue={property.name}
+              required
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Suburb
+            <input
+              name="suburb"
+              defaultValue={property.suburb ?? ""}
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Region
+            <input
+              name="region"
+              defaultValue={property.region ?? ""}
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <button
+            type="submit"
+            className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            Save
+          </button>
+        </form>
+      </section>
+
+      <ChecklistSection
+        propertyId={property.id}
+        label="cleaning"
+        title="Cleaning checklist"
+        items={cleaning}
+      />
+      <ChecklistSection
+        propertyId={property.id}
+        label="inspection"
+        title="Inspection checklist"
+        items={inspection}
+      />
+    </div>
+  );
+}
+
+function ChecklistSection({
+  propertyId,
+  label,
+  title,
+  items,
+}: {
+  propertyId: string;
+  label: "cleaning" | "inspection";
+  title: string;
+  items: ChecklistItem[];
+}) {
+  return (
+    <section className="rounded border border-neutral-200 bg-white p-4">
+      <h2 className="mb-3 text-sm font-medium text-neutral-700">{title}</h2>
+
+      <ul className="mb-4 flex flex-col gap-2">
+        {items.map((item, index) => (
+          <li
+            key={item.id}
+            className="flex items-center justify-between gap-3 rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
+          >
+            <span className="text-sm">{item.item_text}</span>
+            <div className="flex items-center gap-2">
+              <form
+                action={toggleRequiresPhoto.bind(
+                  null,
+                  propertyId,
+                  item.id,
+                  item.requires_photo,
+                )}
+              >
+                <button
+                  type="submit"
+                  className={`rounded px-2 py-1 text-xs font-medium ${
+                    item.requires_photo
+                      ? "bg-neutral-900 text-white"
+                      : "bg-neutral-200 text-neutral-600"
+                  }`}
+                >
+                  {item.requires_photo
+                    ? "Photo required"
+                    : "No photo required"}
+                </button>
+              </form>
+              <form
+                action={moveChecklistItem.bind(
+                  null,
+                  propertyId,
+                  label,
+                  item.id,
+                  "up",
+                )}
+              >
+                <button
+                  type="submit"
+                  disabled={index === 0}
+                  className="rounded px-2 py-1 text-xs text-neutral-500 disabled:opacity-30"
+                >
+                  ↑
+                </button>
+              </form>
+              <form
+                action={moveChecklistItem.bind(
+                  null,
+                  propertyId,
+                  label,
+                  item.id,
+                  "down",
+                )}
+              >
+                <button
+                  type="submit"
+                  disabled={index === items.length - 1}
+                  className="rounded px-2 py-1 text-xs text-neutral-500 disabled:opacity-30"
+                >
+                  ↓
+                </button>
+              </form>
+              <form
+                action={deleteChecklistItem.bind(null, propertyId, item.id)}
+              >
+                <button
+                  type="submit"
+                  className="rounded px-2 py-1 text-xs text-neutral-400 hover:text-red-600"
+                >
+                  Remove
+                </button>
+              </form>
+            </div>
+          </li>
+        ))}
+        {items.length === 0 && (
+          <p className="text-sm text-neutral-500">No items yet.</p>
+        )}
+      </ul>
+
+      <form
+        action={addChecklistItem.bind(null, propertyId, label)}
+        className="flex gap-2"
+      >
+        <input
+          name="item_text"
+          placeholder={`Add ${label} item`}
+          required
+          className="flex-1 rounded border border-neutral-300 px-3 py-2 text-sm"
+        />
+        <button
+          type="submit"
+          className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+        >
+          Add
+        </button>
+      </form>
+    </section>
+  );
+}
