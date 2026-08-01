@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND_NAME } from "@/lib/brand";
 
 export default function PrivacyPage() {
   return (
@@ -15,8 +16,10 @@ export default function PrivacyPage() {
 
       <p className="mb-6">
         [Company Name] (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;the
-        platform&rdquo;) operates YesStay and the GSop property operations
-        platform. This policy explains what personal information we collect,
+        platform&rdquo;) operates {BRAND_NAME}
+        {" "}
+        and the GSop property operations platform. This policy explains what
+        personal information we collect,
         why, and how it&apos;s protected, in line with the Privacy Act 2020
         (New Zealand).
       </p>

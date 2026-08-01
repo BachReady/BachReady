@@ -7,6 +7,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { BRAND_NAME } from "@/lib/brand";
 
 export type CartItem = {
   key: string;
@@ -34,7 +35,7 @@ export function CartProvider({
   token: string;
   children: React.ReactNode;
 }) {
-  const storageKey = `yesstay-cart-${token}`;
+  const storageKey = `${BRAND_NAME.toLowerCase()}-cart-${token}`;
   const [items, setItems] = useState<CartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 

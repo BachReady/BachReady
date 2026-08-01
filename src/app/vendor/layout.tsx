@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { BRAND_NAME } from "@/lib/brand";
 import { signOut } from "../login/actions";
 
 export default async function VendorLayout({
@@ -31,7 +32,7 @@ export default async function VendorLayout({
       <header className="border-b border-neutral-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <span className="text-sm font-medium text-neutral-700">
-            YesStay — Vendor
+            {BRAND_NAME} — Vendor
           </span>
           <form action={signOut}>
             <button

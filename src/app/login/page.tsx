@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND_NAME } from "@/lib/brand";
 import { signIn, signUp } from "./actions";
 
 type SearchParams = Promise<{
@@ -19,7 +20,7 @@ export default async function LoginPage({
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-sm flex-col justify-center px-4">
-      <h1 className="mb-1 text-2xl font-semibold">YesStay</h1>
+      <h1 className="mb-1 text-2xl font-semibold">{BRAND_NAME}</h1>
       <p className="mb-6 text-sm text-neutral-500">Property manager portal</p>
 
       <div className="mb-6 flex gap-4 border-b border-neutral-200">

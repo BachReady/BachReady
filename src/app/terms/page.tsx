@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND_NAME } from "@/lib/brand";
 
 export default function TermsPage() {
   return (
@@ -14,9 +15,11 @@ export default function TermsPage() {
       <p className="mb-6 text-neutral-500">Last updated: [date]</p>
 
       <p className="mb-6">
-        By using YesStay or the GSop platform, you agree to these terms.
-        There are different sections depending on how you&apos;re using the
-        platform — read the section(s) that apply to you.
+        By using {BRAND_NAME}
+        {" "}
+        or the GSop platform, you agree to these terms. There are different
+        sections depending on how you&apos;re using the platform — read the
+        section(s) that apply to you.
       </p>
 
       <h2 className="mb-2 mt-8 text-lg font-semibold">1. For guests</h2>
