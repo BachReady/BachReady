@@ -1,8 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { markTaskDone, uploadTaskPhoto } from "./actions";
-import { SubmitButton } from "./submit-button";
+import {
+  markOrderCollected,
+  markOrderDelivered,
+  markTaskDone,
+  raiseConsumableFlag,
+  uploadTaskPhoto,
+} from "./actions";
+import { SubmitButton } from "@/components/submit-button";
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<{ error?: string }>;
@@ -20,6 +26,25 @@ type TaskRunRow = {
   } | null;
 };
 
+type OrderLineRow = {
+  id: string;
+  quantity: number;
+  packages: { name: string } | null;
+  catalogue_items: { name: string } | null;
+};
+
+type OrderRow = {
+  id: string;
+  status: "received" | "packed" | "collected" | "delivered";
+  total_cents: number;
+  order_lines: OrderLineRow[];
+};
+
+type CatalogueItemOption = {
+  id: string;
+  name: string;
+};
+
 const PHOTO_STATUS_LABEL: Record<string, string> = {
   uploaded: "Waiting for review",
   approved: "Approved",
@@ -31,6 +56,17 @@ const PHOTO_STATUS_STYLE: Record<string, string> = {
   approved: "bg-green-100 text-green-800",
   rejected: "bg-red-100 text-red-800",
 };
+
+const ORDER_STATUS_LABEL: Record<string, string> = {
+  received: "Being packed",
+  packed: "Ready for collection",
+  collected: "Collected — deliver to property",
+  delivered: "Delivered",
+};
+
+function formatPrice(cents: number) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
 
 export default async function VendorBookingPage({
   params,
@@ -83,6 +119,23 @@ export default async function VendorBookingPage({
     (t) => t.checklist_templates?.label === "inspection",
   );
 
+  const { data: orderRow } = await supabase
+    .from("orders")
+    .select(
+      "id, status, total_cents, order_lines(id, quantity, packages(name), catalogue_items(name))",
+    )
+    .eq("booking_id", id)
+    .maybeSingle();
+
+  const order = orderRow as unknown as OrderRow | null;
+
+  const { data: catalogueItemRows } = await supabase
+    .from("catalogue_items")
+    .select("id, name")
+    .order("name");
+
+  const catalogueItems = (catalogueItemRows ?? []) as CatalogueItemOption[];
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -111,7 +164,97 @@ export default async function VendorBookingPage({
         bookingId={booking.id}
         propertyId={booking.property_id}
       />
+
+      {order && <OrderSection order={order} bookingId={booking.id} />}
+
+      <section className="rounded border border-neutral-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-medium text-neutral-700">
+          Running low on something?
+        </h2>
+        <form
+          action={raiseConsumableFlag.bind(
+            null,
+            booking.property_id,
+            booking.id,
+          )}
+          className="flex flex-wrap items-end gap-2"
+        >
+          <label className="flex flex-col gap-1 text-sm">
+            Item
+            <select
+              name="catalogue_item_id"
+              required
+              className="rounded border border-neutral-300 px-3 py-2"
+            >
+              <option value="">Choose an item</option>
+              {catalogueItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-1 flex-col gap-1 text-sm">
+            Note (optional)
+            <input
+              name="note"
+              placeholder="e.g. only one left"
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+            Flag it
+          </SubmitButton>
+        </form>
+      </section>
     </div>
+  );
+}
+
+function OrderSection({
+  order,
+  bookingId,
+}: {
+  order: OrderRow;
+  bookingId: string;
+}) {
+  return (
+    <section className="rounded border border-neutral-200 bg-white p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-medium text-neutral-700">Guest order</h2>
+        <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
+          {ORDER_STATUS_LABEL[order.status]}
+        </span>
+      </div>
+
+      <ul className="mb-4 flex flex-col gap-2">
+        {order.order_lines.map((line) => (
+          <li key={line.id} className="text-sm">
+            {line.quantity}&times;{" "}
+            {line.packages?.name ?? line.catalogue_items?.name}
+          </li>
+        ))}
+      </ul>
+
+      <p className="mb-3 text-sm font-medium">
+        Total: {formatPrice(order.total_cents)}
+      </p>
+
+      {order.status === "packed" && (
+        <form action={markOrderCollected.bind(null, order.id, bookingId)}>
+          <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+            Mark collected
+          </SubmitButton>
+        </form>
+      )}
+      {order.status === "collected" && (
+        <form action={markOrderDelivered.bind(null, order.id, bookingId)}>
+          <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+            Mark delivered
+          </SubmitButton>
+        </form>
+      )}
+    </section>
   );
 }
 

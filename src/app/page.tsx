@@ -21,5 +21,9 @@ export default async function Home() {
     redirect("/vendor");
   }
 
+  if (account?.role === "admin") {
+    redirect("/admin");
+  }
+
   redirect("/dashboard");
 }

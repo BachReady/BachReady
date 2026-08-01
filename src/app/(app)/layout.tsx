@@ -27,6 +27,10 @@ export default async function AppLayout({
     redirect("/vendor");
   }
 
+  if (account?.role === "admin") {
+    redirect("/admin");
+  }
+
   return (
     <div className="min-h-screen bg-neutral-50">
       <header className="border-b border-neutral-200 bg-white">

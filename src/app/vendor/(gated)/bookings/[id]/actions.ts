@@ -18,6 +18,58 @@ export async function markTaskDone(
   revalidatePath(`/vendor/bookings/${bookingId}`);
 }
 
+export async function markOrderCollected(orderId: string, bookingId: string) {
+  const supabase = await createClient();
+  await supabase
+    .from("orders")
+    .update({ status: "collected" })
+    .eq("id", orderId);
+
+  revalidatePath(`/vendor/bookings/${bookingId}`);
+}
+
+export async function markOrderDelivered(orderId: string, bookingId: string) {
+  const supabase = await createClient();
+  await supabase
+    .from("orders")
+    .update({ status: "delivered", delivered_at: new Date().toISOString() })
+    .eq("id", orderId);
+
+  revalidatePath(`/vendor/bookings/${bookingId}`);
+}
+
+export async function raiseConsumableFlag(
+  propertyId: string,
+  bookingId: string,
+  formData: FormData,
+) {
+  const catalogueItemId = formData.get("catalogue_item_id") as string;
+  const note = (formData.get("note") as string)?.trim() || null;
+
+  if (!catalogueItemId) {
+    redirect(
+      `/vendor/bookings/${bookingId}?error=${encodeURIComponent(
+        "Choose an item to flag.",
+      )}`,
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  await supabase.from("consumable_flags").insert({
+    property_id: propertyId,
+    vendor_id: user.id,
+    catalogue_item_id: catalogueItemId,
+    note,
+  });
+
+  revalidatePath(`/vendor/bookings/${bookingId}`);
+}
+
 export async function uploadTaskPhoto(
   propertyId: string,
   bookingId: string,
