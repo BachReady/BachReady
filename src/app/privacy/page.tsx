@@ -16,12 +16,9 @@ export default function PrivacyPage() {
 
       <p className="mb-6">
         [Company Name] (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;the
-        platform&rdquo;) operates {BRAND_NAME}
-        {" "}
-        and the GSop property operations platform. This policy explains what
-        personal information we collect,
-        why, and how it&apos;s protected, in line with the Privacy Act 2020
-        (New Zealand).
+        platform&rdquo;) operates {BRAND_NAME}. This policy explains what
+        personal information we collect, why, and how it&apos;s protected,
+        in line with the Privacy Act 2020 (New Zealand).
       </p>
 
       <h2 className="mb-2 mt-8 text-lg font-semibold">

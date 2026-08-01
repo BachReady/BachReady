@@ -15,9 +15,7 @@ export default function TermsPage() {
       <p className="mb-6 text-neutral-500">Last updated: [date]</p>
 
       <p className="mb-6">
-        By using {BRAND_NAME}
-        {" "}
-        or the GSop platform, you agree to these terms. There are different
+        By using {BRAND_NAME}, you agree to these terms. There are different
         sections depending on how you&apos;re using the platform — read the
         section(s) that apply to you.
       </p>
