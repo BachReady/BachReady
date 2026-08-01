@@ -11,6 +11,7 @@ import {
 import { deactivateVendor } from "./vendor-actions";
 import { AddVendorForm } from "./add-vendor-form";
 import { createBooking } from "./booking-actions";
+import { getBaseUrl } from "@/lib/site-url";
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<{ error?: string }>;
@@ -33,6 +34,7 @@ type BookingRow = {
   guest_name: string;
   arrival_at: string;
   departure_at: string;
+  guest_link_token: string;
   task_runs: { done: boolean }[];
 };
 
@@ -74,11 +76,14 @@ export default async function PropertyDetailPage({
 
   const { data: bookingRows } = await supabase
     .from("bookings")
-    .select("id, guest_name, arrival_at, departure_at, task_runs(done)")
+    .select(
+      "id, guest_name, arrival_at, departure_at, guest_link_token, task_runs(done)",
+    )
     .eq("property_id", id)
     .order("arrival_at", { ascending: false });
 
   const bookings = (bookingRows ?? []) as unknown as BookingRow[];
+  const baseUrl = await getBaseUrl();
 
   return (
     <div className="flex flex-col gap-8">
@@ -187,20 +192,26 @@ export default async function PropertyDetailPage({
           {bookings.map((b) => {
             const total = b.task_runs.length;
             const done = b.task_runs.filter((t) => t.done).length;
+            const guestLink = `${baseUrl}/order/${b.guest_link_token}`;
             return (
               <li
                 key={b.id}
-                className="flex items-center justify-between rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
+                className="flex flex-col gap-2 rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
               >
-                <div>
-                  <p className="text-sm font-medium">{b.guest_name}</p>
-                  <p className="text-xs text-neutral-500">
-                    {b.arrival_at} &rarr; {b.departure_at}
-                  </p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium">{b.guest_name}</p>
+                    <p className="text-xs text-neutral-500">
+                      {b.arrival_at} &rarr; {b.departure_at}
+                    </p>
+                  </div>
+                  <span className="text-xs text-neutral-500">
+                    {done}/{total} tasks done
+                  </span>
                 </div>
-                <span className="text-xs text-neutral-500">
-                  {done}/{total} tasks done
-                </span>
+                <p className="select-all rounded bg-white px-2 py-1 font-mono text-xs text-neutral-600">
+                  {guestLink}
+                </p>
               </li>
             );
           })}
