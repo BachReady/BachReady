@@ -14,7 +14,7 @@ type FlagRow = {
   note: string | null;
   status: "open" | "ordered" | "resolved";
   raised_at: string;
-  catalogue_items: { name: string } | null;
+  host_consumables: { name: string } | null;
 };
 
 type Stat = { name: string; count: number; revenueCents: number };
@@ -72,14 +72,14 @@ export default async function InsightsPage() {
 
   const { data: flagRows } = await supabase
     .from("consumable_flags")
-    .select("id, note, status, raised_at, catalogue_items(name)")
+    .select("id, note, status, raised_at, host_consumables(name)")
     .order("raised_at", { ascending: false });
 
   const flags = (flagRows ?? []) as unknown as FlagRow[];
 
   const flagGroups = new Map<string, FlagRow[]>();
   for (const flag of flags) {
-    const key = flag.catalogue_items?.name ?? "Unspecified";
+    const key = flag.host_consumables?.name ?? "Unspecified";
     flagGroups.set(key, [...(flagGroups.get(key) ?? []), flag]);
   }
 

@@ -43,10 +43,10 @@ export async function raiseConsumableFlag(
   bookingId: string,
   formData: FormData,
 ) {
-  const catalogueItemId = formData.get("catalogue_item_id") as string;
+  const hostConsumableId = formData.get("host_consumable_id") as string;
   const note = (formData.get("note") as string)?.trim() || null;
 
-  if (!catalogueItemId) {
+  if (!hostConsumableId) {
     redirect(
       `/vendor/bookings/${bookingId}?error=${encodeURIComponent(
         "Choose an item to flag.",
@@ -63,7 +63,7 @@ export async function raiseConsumableFlag(
   await supabase.from("consumable_flags").insert({
     property_id: propertyId,
     vendor_id: user.id,
-    catalogue_item_id: catalogueItemId,
+    host_consumable_id: hostConsumableId,
     note,
   });
 

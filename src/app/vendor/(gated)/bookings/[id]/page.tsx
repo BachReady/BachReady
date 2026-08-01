@@ -36,11 +36,10 @@ type OrderLineRow = {
 type OrderRow = {
   id: string;
   status: "received" | "packed" | "collected" | "delivered";
-  total_cents: number;
   order_lines: OrderLineRow[];
 };
 
-type CatalogueItemOption = {
+type HostConsumableOption = {
   id: string;
   name: string;
 };
@@ -63,10 +62,6 @@ const ORDER_STATUS_LABEL: Record<string, string> = {
   collected: "Collected — deliver to property",
   delivered: "Delivered",
 };
-
-function formatPrice(cents: number) {
-  return `$${(cents / 100).toFixed(2)}`;
-}
 
 export default async function VendorBookingPage({
   params,
@@ -122,19 +117,19 @@ export default async function VendorBookingPage({
   const { data: orderRow } = await supabase
     .from("orders")
     .select(
-      "id, status, total_cents, order_lines(id, quantity, packages(name), catalogue_items(name))",
+      "id, status, order_lines(id, quantity, packages(name), catalogue_items(name))",
     )
     .eq("booking_id", id)
     .maybeSingle();
 
   const order = orderRow as unknown as OrderRow | null;
 
-  const { data: catalogueItemRows } = await supabase
-    .from("catalogue_items")
+  const { data: hostConsumableRows } = await supabase
+    .from("host_consumables")
     .select("id, name")
     .order("name");
 
-  const catalogueItems = (catalogueItemRows ?? []) as CatalogueItemOption[];
+  const hostConsumables = (hostConsumableRows ?? []) as HostConsumableOption[];
 
   return (
     <div className="flex flex-col gap-6">
@@ -182,12 +177,12 @@ export default async function VendorBookingPage({
           <label className="flex flex-col gap-1 text-sm">
             Item
             <select
-              name="catalogue_item_id"
+              name="host_consumable_id"
               required
               className="rounded border border-neutral-300 px-3 py-2"
             >
               <option value="">Choose an item</option>
-              {catalogueItems.map((item) => (
+              {hostConsumables.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.name}
                 </option>
@@ -235,10 +230,6 @@ function OrderSection({
           </li>
         ))}
       </ul>
-
-      <p className="mb-3 text-sm font-medium">
-        Total: {formatPrice(order.total_cents)}
-      </p>
 
       {order.status === "packed" && (
         <form action={markOrderCollected.bind(null, order.id, bookingId)}>
