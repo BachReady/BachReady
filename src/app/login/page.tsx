@@ -86,6 +86,15 @@ export default async function LoginPage({
           {mode === "signin" ? "Sign in" : "Create account"}
         </button>
       </form>
+
+      <p className="mt-6 flex gap-4 text-xs text-neutral-400">
+        <Link href="/privacy" className="hover:text-neutral-600">
+          Privacy Policy
+        </Link>
+        <Link href="/terms" className="hover:text-neutral-600">
+          Terms and Conditions
+        </Link>
+      </p>
     </main>
   );
 }

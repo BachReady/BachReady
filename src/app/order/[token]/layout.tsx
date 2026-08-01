@@ -38,6 +38,14 @@ export default async function GuestOrderLayout({
           </div>
         </header>
         <div className="mx-auto max-w-3xl px-4 py-8">{children}</div>
+        <footer className="mx-auto flex max-w-3xl gap-4 px-4 pb-8 text-xs text-neutral-400">
+          <Link href="/privacy" className="hover:text-neutral-600">
+            Privacy Policy
+          </Link>
+          <Link href="/terms" className="hover:text-neutral-600">
+            Terms and Conditions
+          </Link>
+        </footer>
       </div>
     </CartProvider>
   );
