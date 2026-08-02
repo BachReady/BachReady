@@ -10,6 +10,7 @@ type Booking = {
 };
 
 type AssignmentRow = {
+  id: string;
   properties: {
     id: string;
     name: string;
@@ -25,7 +26,7 @@ export default async function VendorHomePage() {
   const { data } = await supabase
     .from("property_vendors")
     .select(
-      "properties(id, name, suburb, region, bookings(id, guest_name, arrival_at, departure_at, task_runs(done)))",
+      "id, properties(id, name, suburb, region, bookings(id, guest_name, arrival_at, departure_at, task_runs(done)))",
     )
     .eq("active", true);
 
@@ -41,11 +42,12 @@ export default async function VendorHomePage() {
       </div>
 
       <div className="flex flex-col gap-6">
-        {assignments.map(({ properties: property }) => {
+        {assignments.map((assignment) => {
+          const property = assignment.properties;
           if (!property) return null;
           return (
             <section
-              key={property.id}
+              key={assignment.id}
               className="rounded border border-neutral-200 bg-white p-4"
             >
               <p className="font-medium">{property.name}</p>
