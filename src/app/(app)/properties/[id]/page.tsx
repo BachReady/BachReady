@@ -12,6 +12,8 @@ import { deactivateVendor } from "./vendor-actions";
 import { AddVendorForm } from "./add-vendor-form";
 import { createBooking } from "./booking-actions";
 import { getBaseUrl } from "@/lib/site-url";
+import { updateAccessInfo } from "./access-info-actions";
+import { getDecryptedAccessInfo } from "@/lib/access-info";
 
 type Params = Promise<{ id: string }>;
 type SearchParams = Promise<{ error?: string }>;
@@ -36,6 +38,12 @@ type BookingRow = {
   departure_at: string;
   guest_link_token: string;
   task_runs: { done: boolean }[];
+};
+
+type AccessLogRow = {
+  id: string;
+  viewed_at: string;
+  accounts: { email: string; role: string } | null;
 };
 
 export default async function PropertyDetailPage({
@@ -65,6 +73,7 @@ export default async function PropertyDetailPage({
 
   const cleaning = (items ?? []).filter((i) => i.label === "cleaning");
   const inspection = (items ?? []).filter((i) => i.label === "inspection");
+  const security = (items ?? []).filter((i) => i.label === "security");
 
   const { data: vendorRows } = await supabase
     .from("property_vendors")
@@ -84,6 +93,17 @@ export default async function PropertyDetailPage({
 
   const bookings = (bookingRows ?? []) as unknown as BookingRow[];
   const baseUrl = await getBaseUrl();
+
+  const accessInfo = await getDecryptedAccessInfo(property.id);
+
+  const { data: accessLogRows } = await supabase
+    .from("property_access_log")
+    .select("id, viewed_at, accounts(email, role)")
+    .eq("property_id", property.id)
+    .order("viewed_at", { ascending: false })
+    .limit(20);
+
+  const accessLog = (accessLogRows ?? []) as unknown as AccessLogRow[];
 
   return (
     <div className="flex flex-col gap-8">
@@ -152,6 +172,84 @@ export default async function PropertyDetailPage({
         title="Inspection checklist"
         items={inspection}
       />
+      <ChecklistSection
+        propertyId={property.id}
+        label="security"
+        title="Security checklist"
+        items={security}
+      />
+
+      <section className="rounded border border-neutral-200 bg-white p-4">
+        <h2 className="mb-1 text-sm font-medium text-neutral-700">
+          Property access
+        </h2>
+        <p className="mb-3 text-xs text-neutral-500">
+          Door code, alarm code, and key box are encrypted at rest.
+          Assigned vendors can only see this within their booking window
+          (2 days before arrival through 1 day after departure).
+        </p>
+        <form
+          action={updateAccessInfo.bind(null, property.id)}
+          className="mb-4 flex flex-col gap-3"
+        >
+          <div className="flex flex-wrap gap-3">
+            <label className="flex flex-col gap-1 text-sm">
+              Door code
+              <input
+                name="door_code"
+                defaultValue={accessInfo?.doorCode ?? ""}
+                className="rounded border border-neutral-300 px-3 py-2"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              Alarm code
+              <input
+                name="alarm_code"
+                defaultValue={accessInfo?.alarmCode ?? ""}
+                className="rounded border border-neutral-300 px-3 py-2"
+              />
+            </label>
+            <label className="flex flex-col gap-1 text-sm">
+              Key box / garage code
+              <input
+                name="key_box_code"
+                defaultValue={accessInfo?.keyBoxCode ?? ""}
+                className="rounded border border-neutral-300 px-3 py-2"
+              />
+            </label>
+          </div>
+          <label className="flex flex-col gap-1 text-sm">
+            HVAC instructions
+            <textarea
+              name="hvac_instructions"
+              defaultValue={accessInfo?.hvacInstructions ?? ""}
+              rows={2}
+              className="rounded border border-neutral-300 px-3 py-2"
+            />
+          </label>
+          <button
+            type="submit"
+            className="w-fit rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white"
+          >
+            Save
+          </button>
+        </form>
+
+        <h3 className="mb-2 text-xs font-medium text-neutral-500">
+          Access log
+        </h3>
+        <ul className="flex flex-col gap-1">
+          {accessLog.map((entry) => (
+            <li key={entry.id} className="text-xs text-neutral-500">
+              {entry.accounts?.email} ({entry.accounts?.role}) &mdash;{" "}
+              {new Date(entry.viewed_at).toLocaleString()}
+            </li>
+          ))}
+          {accessLog.length === 0 && (
+            <p className="text-xs text-neutral-500">No views recorded yet.</p>
+          )}
+        </ul>
+      </section>
 
       <section className="rounded border border-neutral-200 bg-white p-4">
         <h2 className="mb-3 text-sm font-medium text-neutral-700">Vendors</h2>
@@ -269,7 +367,7 @@ function ChecklistSection({
   items,
 }: {
   propertyId: string;
-  label: "cleaning" | "inspection";
+  label: "cleaning" | "inspection" | "security";
   title: string;
   items: ChecklistItem[];
 }) {

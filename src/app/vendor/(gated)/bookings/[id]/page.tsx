@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { getDecryptedAccessInfo } from "@/lib/access-info";
 import {
   markOrderCollected,
   markOrderDelivered,
@@ -19,7 +20,7 @@ type TaskRunRow = {
   photo_url: string | null;
   photo_status: "none" | "uploaded" | "approved" | "rejected";
   checklist_templates: {
-    label: "cleaning" | "inspection";
+    label: "cleaning" | "inspection" | "security";
     item_text: string;
     requires_photo: boolean;
     sort_order: number;
@@ -113,6 +114,11 @@ export default async function VendorBookingPage({
   const inspection = sorted.filter(
     (t) => t.checklist_templates?.label === "inspection",
   );
+  const security = sorted.filter(
+    (t) => t.checklist_templates?.label === "security",
+  );
+
+  const accessInfo = await getDecryptedAccessInfo(booking.property_id);
 
   const { data: orderRow } = await supabase
     .from("orders")
@@ -159,6 +165,46 @@ export default async function VendorBookingPage({
         bookingId={booking.id}
         propertyId={booking.property_id}
       />
+      <TaskSection
+        title="Security"
+        tasks={security}
+        bookingId={booking.id}
+        propertyId={booking.property_id}
+      />
+
+      {accessInfo && (
+        <section className="rounded border border-neutral-200 bg-white p-4">
+          <h2 className="mb-3 text-sm font-medium text-neutral-700">
+            Property access
+          </h2>
+          <ul className="flex flex-col gap-1 text-sm">
+            {accessInfo.doorCode && (
+              <li>
+                <span className="text-neutral-500">Door code:</span>{" "}
+                {accessInfo.doorCode}
+              </li>
+            )}
+            {accessInfo.alarmCode && (
+              <li>
+                <span className="text-neutral-500">Alarm code:</span>{" "}
+                {accessInfo.alarmCode}
+              </li>
+            )}
+            {accessInfo.keyBoxCode && (
+              <li>
+                <span className="text-neutral-500">Key box / garage:</span>{" "}
+                {accessInfo.keyBoxCode}
+              </li>
+            )}
+            {accessInfo.hvacInstructions && (
+              <li>
+                <span className="text-neutral-500">HVAC:</span>{" "}
+                {accessInfo.hvacInstructions}
+              </li>
+            )}
+          </ul>
+        </section>
+      )}
 
       {order && <OrderSection order={order} bookingId={booking.id} />}
 
