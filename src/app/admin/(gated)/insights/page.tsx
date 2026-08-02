@@ -1,12 +1,23 @@
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { SubmitButton } from "@/components/submit-button";
 import { markFlagOrdered, markFlagResolved } from "./actions";
 
-type LineRow = {
+type OrderLineRow = {
   quantity: number;
   unit_price_cents: number;
+  unit_cost_price_cents: number | null;
   packages: { id: string; name: string } | null;
   catalogue_items: { id: string; name: string } | null;
+};
+
+type OrderRow = {
+  id: string;
+  status: "received" | "packed" | "collected" | "delivered";
+  subtotal_cents: number;
+  created_at: string;
+  bookings: { guest_name: string } | null;
+  order_lines: OrderLineRow[];
 };
 
 type FlagRow = {
@@ -17,7 +28,22 @@ type FlagRow = {
   host_consumables: { name: string } | null;
 };
 
-type Stat = { name: string; count: number; revenueCents: number };
+type Stat = {
+  name: string;
+  count: number;
+  revenueCents: number;
+  costCents: number;
+  hasMissingCost: boolean;
+};
+
+type OrderMargin = {
+  id: string;
+  guestName: string;
+  createdAt: string;
+  revenueCents: number;
+  costCents: number;
+  hasMissingCost: boolean;
+};
 
 function formatPrice(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -30,39 +56,72 @@ const FLAG_STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function InsightsPage() {
-  const supabase = await createClient();
+  // Cost (unit_cost_price_cents) is revoked from the `authenticated`
+  // Postgres role at the column level (migration 0009) — every logged-in
+  // user, admin included, is that same role, so margin can only be
+  // computed here via the service-role client. Everything else on this
+  // page still comes from the admin's own session further down.
+  const admin = createAdminClient();
 
-  const { data: lineRows } = await supabase
-    .from("order_lines")
+  const { data: orderRows } = await admin
+    .from("orders")
     .select(
-      "quantity, unit_price_cents, packages(id, name), catalogue_items(id, name)",
-    );
+      "id, status, subtotal_cents, created_at, bookings(guest_name), order_lines(quantity, unit_price_cents, unit_cost_price_cents, packages(id, name), catalogue_items(id, name))",
+    )
+    .order("created_at", { ascending: false });
 
-  const lines = (lineRows ?? []) as unknown as LineRow[];
+  const orders = (orderRows ?? []) as unknown as OrderRow[];
 
   const packageStats = new Map<string, Stat>();
   const itemStats = new Map<string, Stat>();
+  const orderMargins: OrderMargin[] = [];
 
-  for (const line of lines) {
-    if (line.packages) {
-      const existing = packageStats.get(line.packages.id) ?? {
-        name: line.packages.name,
+  for (const order of orders) {
+    let orderCostCents = 0;
+    let orderHasMissingCost = false;
+
+    for (const line of order.order_lines) {
+      const lineCostCents =
+        line.unit_cost_price_cents === null
+          ? 0
+          : line.quantity * line.unit_cost_price_cents;
+      const lineMissingCost = line.unit_cost_price_cents === null;
+      if (lineMissingCost) orderHasMissingCost = true;
+      orderCostCents += lineCostCents;
+
+      const bucket = line.packages
+        ? { map: packageStats, id: line.packages.id, name: line.packages.name }
+        : line.catalogue_items
+          ? {
+              map: itemStats,
+              id: line.catalogue_items.id,
+              name: line.catalogue_items.name,
+            }
+          : null;
+      if (!bucket) continue;
+
+      const existing = bucket.map.get(bucket.id) ?? {
+        name: bucket.name,
         count: 0,
         revenueCents: 0,
+        costCents: 0,
+        hasMissingCost: false,
       };
       existing.count += line.quantity;
       existing.revenueCents += line.quantity * line.unit_price_cents;
-      packageStats.set(line.packages.id, existing);
-    } else if (line.catalogue_items) {
-      const existing = itemStats.get(line.catalogue_items.id) ?? {
-        name: line.catalogue_items.name,
-        count: 0,
-        revenueCents: 0,
-      };
-      existing.count += line.quantity;
-      existing.revenueCents += line.quantity * line.unit_price_cents;
-      itemStats.set(line.catalogue_items.id, existing);
+      existing.costCents += lineCostCents;
+      existing.hasMissingCost = existing.hasMissingCost || lineMissingCost;
+      bucket.map.set(bucket.id, existing);
     }
+
+    orderMargins.push({
+      id: order.id,
+      guestName: order.bookings?.guest_name ?? "Unknown guest",
+      createdAt: order.created_at,
+      revenueCents: order.subtotal_cents,
+      costCents: orderCostCents,
+      hasMissingCost: orderHasMissingCost,
+    });
   }
 
   const topPackages = [...packageStats.values()].sort(
@@ -70,6 +129,7 @@ export default async function InsightsPage() {
   );
   const topItems = [...itemStats.values()].sort((a, b) => b.count - a.count);
 
+  const supabase = await createClient();
   const { data: flagRows } = await supabase
     .from("consumable_flags")
     .select("id, note, status, raised_at, host_consumables(name)")
@@ -88,13 +148,14 @@ export default async function InsightsPage() {
       <div>
         <h1 className="text-xl font-semibold">Demand insights</h1>
         <p className="text-sm text-neutral-500">
-          Most-ordered packages and items, and consumables vendors have
-          flagged as running low.
+          Most-ordered packages and items, order margin, and consumables
+          vendors have flagged as running low.
         </p>
       </div>
 
       <StatSection title="Top packages" stats={topPackages} emptyText="No package orders yet." />
       <StatSection title="Top catalogue items" stats={topItems} emptyText="No item orders yet." />
+      <OrderMarginSection orders={orderMargins} />
 
       <section className="rounded border border-neutral-200 bg-white p-4">
         <h2 className="mb-3 text-sm font-medium text-neutral-700">
@@ -172,12 +233,52 @@ function StatSection({
           >
             <span>{s.name}</span>
             <span className="text-neutral-500">
-              {s.count} ordered &middot; {formatPrice(s.revenueCents)}
+              {s.count} ordered &middot; {formatPrice(s.revenueCents)}{" "}
+              revenue &middot; margin{" "}
+              {formatPrice(s.revenueCents - s.costCents)}
+              {s.hasMissingCost && (
+                <span className="ml-1 text-amber-700">(partial — cost missing on some orders)</span>
+              )}
             </span>
           </li>
         ))}
         {stats.length === 0 && (
           <p className="text-sm text-neutral-500">{emptyText}</p>
+        )}
+      </ul>
+    </section>
+  );
+}
+
+function OrderMarginSection({ orders }: { orders: OrderMargin[] }) {
+  return (
+    <section className="rounded border border-neutral-200 bg-white p-4">
+      <h2 className="mb-3 text-sm font-medium text-neutral-700">
+        Margin by order
+      </h2>
+      <ul className="flex flex-col gap-2">
+        {orders.map((o) => (
+          <li
+            key={o.id}
+            className="flex items-center justify-between rounded border border-neutral-100 bg-neutral-50 px-3 py-2 text-sm"
+          >
+            <div>
+              <span className="font-medium">{o.guestName}</span>{" "}
+              <span className="text-xs text-neutral-400">
+                {new Date(o.createdAt).toLocaleDateString()}
+              </span>
+            </div>
+            <span className="text-neutral-500">
+              {formatPrice(o.revenueCents)} revenue &middot; margin{" "}
+              {formatPrice(o.revenueCents - o.costCents)}
+              {o.hasMissingCost && (
+                <span className="ml-1 text-amber-700">(partial — cost missing on some lines)</span>
+              )}
+            </span>
+          </li>
+        ))}
+        {orders.length === 0 && (
+          <p className="text-sm text-neutral-500">No orders yet.</p>
         )}
       </ul>
     </section>

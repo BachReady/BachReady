@@ -6,6 +6,8 @@ import {
   createCatalogueItem,
   updateCatalogueItem,
   deleteCatalogueItem,
+  importPackagesCsv,
+  importCatalogueItemsCsv,
 } from "./actions";
 
 type SearchParams = Promise<{ error?: string }>;
@@ -60,7 +62,9 @@ export default async function CataloguePage({
       </div>
 
       {error && (
-        <p className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>
+        <pre className="whitespace-pre-wrap rounded bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </pre>
       )}
 
       <PackagesSection packages={(packages ?? []) as Package[]} />
@@ -72,7 +76,37 @@ export default async function CataloguePage({
 function PackagesSection({ packages }: { packages: Package[] }) {
   return (
     <section className="rounded border border-neutral-200 bg-white p-4">
-      <h2 className="mb-3 text-sm font-medium text-neutral-700">Packages</h2>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-medium text-neutral-700">Packages</h2>
+        <a
+          href="/catalogue/export/packages"
+          className="text-xs font-medium text-neutral-700 hover:underline"
+        >
+          Export CSV
+        </a>
+      </div>
+
+      <form
+        action={importPackagesCsv}
+        className="mb-4 flex items-center gap-2 rounded border border-neutral-100 bg-neutral-50 p-3"
+      >
+        <input
+          type="file"
+          name="csv"
+          accept=".csv,text/csv"
+          required
+          className="text-xs"
+        />
+        <button
+          type="submit"
+          className="rounded bg-neutral-900 px-3 py-1 text-xs font-medium text-white"
+        >
+          Import CSV
+        </button>
+        <span className="text-xs text-neutral-400">
+          All rows must be valid or nothing is applied.
+        </span>
+      </form>
 
       <ul className="mb-6 flex flex-col gap-4">
         {packages.map((p) => (
@@ -208,9 +242,39 @@ function PackagesSection({ packages }: { packages: Package[] }) {
 function CatalogueItemsSection({ items }: { items: CatalogueItem[] }) {
   return (
     <section className="rounded border border-neutral-200 bg-white p-4">
-      <h2 className="mb-3 text-sm font-medium text-neutral-700">
-        Catalogue items
-      </h2>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-medium text-neutral-700">
+          Catalogue items
+        </h2>
+        <a
+          href="/catalogue/export/catalogue-items"
+          className="text-xs font-medium text-neutral-700 hover:underline"
+        >
+          Export CSV
+        </a>
+      </div>
+
+      <form
+        action={importCatalogueItemsCsv}
+        className="mb-4 flex items-center gap-2 rounded border border-neutral-100 bg-neutral-50 p-3"
+      >
+        <input
+          type="file"
+          name="csv"
+          accept=".csv,text/csv"
+          required
+          className="text-xs"
+        />
+        <button
+          type="submit"
+          className="rounded bg-neutral-900 px-3 py-1 text-xs font-medium text-white"
+        >
+          Import CSV
+        </button>
+        <span className="text-xs text-neutral-400">
+          All rows must be valid or nothing is applied.
+        </span>
+      </form>
 
       <ul className="mb-6 flex flex-col gap-4">
         {items.map((item) => (
