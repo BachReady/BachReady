@@ -5,12 +5,14 @@ import {
   addChecklistItem,
   deleteChecklistItem,
   moveChecklistItem,
+  saveSectionNote,
   toggleRequiresPhoto,
+  toggleSubscribed,
   updateProperty,
 } from "./actions";
 import { deactivateVendor } from "./vendor-actions";
 import { AddVendorForm } from "./add-vendor-form";
-import { createBooking } from "./booking-actions";
+import { createBooking, reassignVisitFulfiller } from "./booking-actions";
 import { getBaseUrl } from "@/lib/site-url";
 import { updateAccessInfo } from "./access-info-actions";
 import { getDecryptedAccessInfo } from "@/lib/access-info";
@@ -40,6 +42,14 @@ type BookingRow = {
   task_runs: { done: boolean }[];
 };
 
+type VisitRow = {
+  id: string;
+  scheduled_for: string;
+  status: "pending" | "completed";
+  fulfiller_id: string | null;
+  bookings: { guest_name: string } | null;
+};
+
 type AccessLogRow = {
   id: string;
   viewed_at: string;
@@ -59,7 +69,7 @@ export default async function PropertyDetailPage({
 
   const { data: property } = await supabase
     .from("properties")
-    .select("id, name, suburb, region")
+    .select("id, name, suburb, region, subscribed")
     .eq("id", id)
     .single();
 
@@ -74,6 +84,15 @@ export default async function PropertyDetailPage({
   const cleaning = (items ?? []).filter((i) => i.label === "cleaning");
   const inspection = (items ?? []).filter((i) => i.label === "inspection");
   const security = (items ?? []).filter((i) => i.label === "security");
+
+  const { data: noteRows } = await supabase
+    .from("property_section_notes")
+    .select("label, note")
+    .eq("property_id", id);
+
+  const notesByLabel = Object.fromEntries(
+    (noteRows ?? []).map((n) => [n.label, n.note]),
+  ) as Record<string, string>;
 
   const { data: vendorRows } = await supabase
     .from("property_vendors")
@@ -93,6 +112,14 @@ export default async function PropertyDetailPage({
 
   const bookings = (bookingRows ?? []) as unknown as BookingRow[];
   const baseUrl = await getBaseUrl();
+
+  const { data: visitRows } = await supabase
+    .from("visits")
+    .select("id, scheduled_for, status, fulfiller_id, bookings(guest_name)")
+    .eq("property_id", id)
+    .order("scheduled_for", { ascending: false });
+
+  const visits = (visitRows ?? []) as unknown as VisitRow[];
 
   const accessInfo = await getDecryptedAccessInfo(property.id);
 
@@ -158,6 +185,28 @@ export default async function PropertyDetailPage({
             Save
           </button>
         </form>
+
+        <form
+          action={toggleSubscribed.bind(
+            null,
+            property.id,
+            property.subscribed,
+          )}
+          className="mt-3"
+        >
+          <button
+            type="submit"
+            className={`rounded px-3 py-1.5 text-xs font-medium ${
+              property.subscribed
+                ? "bg-neutral-900 text-white"
+                : "bg-neutral-200 text-neutral-600"
+            }`}
+          >
+            {property.subscribed
+              ? "Subscribed — readiness checks on"
+              : "Not subscribed — guest provisioning only"}
+          </button>
+        </form>
       </section>
 
       <ChecklistSection
@@ -165,18 +214,21 @@ export default async function PropertyDetailPage({
         label="cleaning"
         title="Cleaning checklist"
         items={cleaning}
+        note={notesByLabel.cleaning ?? ""}
       />
       <ChecklistSection
         propertyId={property.id}
         label="inspection"
         title="Inspection checklist"
         items={inspection}
+        note={notesByLabel.inspection ?? ""}
       />
       <ChecklistSection
         propertyId={property.id}
         label="security"
         title="Security checklist"
         items={security}
+        note={notesByLabel.security ?? ""}
       />
 
       <section className="rounded border border-neutral-200 bg-white p-4">
@@ -356,6 +408,54 @@ export default async function PropertyDetailPage({
           </button>
         </form>
       </section>
+
+      <section className="rounded border border-neutral-200 bg-white p-4">
+        <h2 className="mb-3 text-sm font-medium text-neutral-700">Visits</h2>
+
+        <ul className="flex flex-col gap-2">
+          {visits.map((v) => (
+            <li
+              key={v.id}
+              className="flex items-center justify-between gap-3 rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
+            >
+              <div>
+                <p className="text-sm font-medium">
+                  {v.bookings?.guest_name ?? "Standalone visit"}
+                </p>
+                <p className="text-xs text-neutral-500">
+                  {v.scheduled_for} &middot; {v.status}
+                </p>
+              </div>
+              <form
+                action={reassignVisitFulfiller.bind(null, property.id, v.id)}
+                className="flex items-center gap-2"
+              >
+                <select
+                  name="fulfiller_id"
+                  defaultValue={v.fulfiller_id ?? ""}
+                  className="rounded border border-neutral-300 px-2 py-1 text-xs"
+                >
+                  <option value="">Unclaimed</option>
+                  {vendors.map((vendor) => (
+                    <option key={vendor.account_id} value={vendor.account_id}>
+                      {vendor.accounts?.email}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="rounded bg-neutral-900 px-3 py-1 text-xs font-medium text-white"
+                >
+                  Assign
+                </button>
+              </form>
+            </li>
+          ))}
+          {visits.length === 0 && (
+            <p className="text-sm text-neutral-500">No visits yet.</p>
+          )}
+        </ul>
+      </section>
     </div>
   );
 }
@@ -365,15 +465,42 @@ function ChecklistSection({
   label,
   title,
   items,
+  note,
 }: {
   propertyId: string;
   label: "cleaning" | "inspection" | "security";
   title: string;
   items: ChecklistItem[];
+  note: string;
 }) {
   return (
     <section className="rounded border border-neutral-200 bg-white p-4">
       <h2 className="mb-3 text-sm font-medium text-neutral-700">{title}</h2>
+
+      <div className="mb-4 rounded border border-amber-200 bg-amber-50 p-3">
+        <p className="mb-2 text-xs font-medium text-amber-800">
+          Standing note for the fulfiller &mdash; shown every visit until you
+          change or clear it
+        </p>
+        <form
+          action={saveSectionNote.bind(null, propertyId, label)}
+          className="flex flex-col gap-2"
+        >
+          <textarea
+            name="note"
+            defaultValue={note}
+            rows={2}
+            placeholder="e.g. Double check the bedside drawers are empty and the window sill is clean — missed last time."
+            className="rounded border border-amber-300 bg-white px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="w-fit rounded bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white"
+          >
+            {note ? "Update note" : "Save note"}
+          </button>
+        </form>
+      </div>
 
       <ul className="mb-4 flex flex-col gap-2">
         {items.map((item, index) => (

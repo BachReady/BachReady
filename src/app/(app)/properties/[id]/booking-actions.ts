@@ -52,5 +52,35 @@ export async function createBooking(propertyId: string, formData: FormData) {
     );
   }
 
+  const { data: activeVendors } = await supabase
+    .from("property_vendors")
+    .select("account_id")
+    .eq("property_id", propertyId)
+    .eq("active", true);
+
+  await supabase.from("visits").insert({
+    property_id: propertyId,
+    booking_id: booking.id,
+    scheduled_for: arrivalAt,
+    fulfiller_id:
+      activeVendors?.length === 1 ? activeVendors[0].account_id : null,
+  });
+
+  revalidatePath(`/properties/${propertyId}`);
+}
+
+export async function reassignVisitFulfiller(
+  propertyId: string,
+  visitId: string,
+  formData: FormData,
+) {
+  const fulfillerId = (formData.get("fulfiller_id") as string) || null;
+
+  const supabase = await createClient();
+  await supabase
+    .from("visits")
+    .update({ fulfiller_id: fulfillerId })
+    .eq("id", visitId);
+
   revalidatePath(`/properties/${propertyId}`);
 }

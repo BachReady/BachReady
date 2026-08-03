@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function markTaskDone(
-  bookingId: string,
+  visitId: string,
   taskRunId: string,
   currentDone: boolean,
 ) {
@@ -15,32 +15,62 @@ export async function markTaskDone(
     .update({ done: !currentDone })
     .eq("id", taskRunId);
 
-  revalidatePath(`/vendor/bookings/${bookingId}`);
+  revalidatePath(`/vendor/visits/${visitId}`);
 }
 
-export async function markOrderCollected(orderId: string, bookingId: string) {
+export async function acknowledgeSectionNote(
+  visitId: string,
+  label: "cleaning" | "inspection" | "security",
+) {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  await supabase
+    .from("visit_section_acknowledgements")
+    .insert({ visit_id: visitId, label, acknowledged_by: user.id });
+
+  revalidatePath(`/vendor/visits/${visitId}`);
+}
+
+// Fallback only — depot marking collection is the primary path (see the
+// admin packing dashboard). This exists for when depot hasn't gotten to
+// it yet, and still records collected_by so there's an honest audit
+// trail either way: which account actually confirmed the handoff.
+export async function markOrderCollected(orderId: string, visitId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
   await supabase
     .from("orders")
-    .update({ status: "collected" })
+    .update({
+      status: "collected",
+      collected_at: new Date().toISOString(),
+      collected_by: user.id,
+    })
     .eq("id", orderId);
 
-  revalidatePath(`/vendor/bookings/${bookingId}`);
+  revalidatePath(`/vendor/visits/${visitId}`);
 }
 
-export async function markOrderDelivered(orderId: string, bookingId: string) {
+export async function markOrderDelivered(orderId: string, visitId: string) {
   const supabase = await createClient();
   await supabase
     .from("orders")
     .update({ status: "delivered", delivered_at: new Date().toISOString() })
     .eq("id", orderId);
 
-  revalidatePath(`/vendor/bookings/${bookingId}`);
+  revalidatePath(`/vendor/visits/${visitId}`);
 }
 
 export async function raiseConsumableFlag(
   propertyId: string,
-  bookingId: string,
+  visitId: string,
   formData: FormData,
 ) {
   const hostConsumableId = formData.get("host_consumable_id") as string;
@@ -48,7 +78,7 @@ export async function raiseConsumableFlag(
 
   if (!hostConsumableId) {
     redirect(
-      `/vendor/bookings/${bookingId}?error=${encodeURIComponent(
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(
         "Choose an item to flag.",
       )}`,
     );
@@ -67,12 +97,12 @@ export async function raiseConsumableFlag(
     note,
   });
 
-  revalidatePath(`/vendor/bookings/${bookingId}`);
+  revalidatePath(`/vendor/visits/${visitId}`);
 }
 
 export async function uploadTaskPhoto(
   propertyId: string,
-  bookingId: string,
+  visitId: string,
   taskRunId: string,
   formData: FormData,
 ) {
@@ -80,7 +110,7 @@ export async function uploadTaskPhoto(
 
   if (!(file instanceof File) || file.size === 0) {
     redirect(
-      `/vendor/bookings/${bookingId}?error=${encodeURIComponent(
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(
         "Choose a photo to upload.",
       )}`,
     );
@@ -96,7 +126,7 @@ export async function uploadTaskPhoto(
 
   if (uploadError) {
     redirect(
-      `/vendor/bookings/${bookingId}?error=${encodeURIComponent(uploadError.message)}`,
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(uploadError.message)}`,
     );
   }
 
@@ -112,9 +142,9 @@ export async function uploadTaskPhoto(
 
   if (updateError) {
     redirect(
-      `/vendor/bookings/${bookingId}?error=${encodeURIComponent(updateError.message)}`,
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(updateError.message)}`,
     );
   }
 
-  revalidatePath(`/vendor/bookings/${bookingId}`);
+  revalidatePath(`/vendor/visits/${visitId}`);
 }

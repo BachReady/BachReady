@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { SubmitButton } from "@/components/submit-button";
 import {
+  markOrderCollectedByDepot,
   toggleOrderLinePacked,
   toggleOrderLinePackageItemPacked,
 } from "./actions";
@@ -110,6 +111,17 @@ export default async function PackingDashboardPage() {
                     : `${packed}/${total} packed`}
                 </span>
               </div>
+
+              {order.status === "packed" && (
+                <form
+                  action={markOrderCollectedByDepot.bind(null, order.id)}
+                  className="mb-3"
+                >
+                  <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+                    Mark collected — handed to vendor
+                  </SubmitButton>
+                </form>
+              )}
 
               <ul className="flex flex-col gap-2">
                 {order.order_lines.map((line) =>

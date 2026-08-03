@@ -62,6 +62,25 @@ export async function toggleOrderLinePacked(
   revalidatePath("/admin");
 }
 
+export async function markOrderCollectedByDepot(orderId: string) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return;
+
+  await supabase
+    .from("orders")
+    .update({
+      status: "collected",
+      collected_at: new Date().toISOString(),
+      collected_by: user.id,
+    })
+    .eq("id", orderId);
+
+  revalidatePath("/admin");
+}
+
 export async function toggleOrderLinePackageItemPacked(
   orderId: string,
   packageItemId: string,

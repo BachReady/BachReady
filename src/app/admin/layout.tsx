@@ -37,6 +37,7 @@ export default async function AdminLayout({
               {BRAND_NAME} — Admin
             </span>
             <Link href="/admin">Packing</Link>
+            <Link href="/admin/visits">Unclaimed visits</Link>
             <Link href="/admin/insights">Insights</Link>
             <Link href="/admin/catalogue">Catalogue</Link>
           </nav>
