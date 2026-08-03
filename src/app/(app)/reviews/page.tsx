@@ -38,8 +38,9 @@ export default async function ReviewsPage() {
       <div>
         <h1 className="text-xl font-semibold">Photo review</h1>
         <p className="text-sm text-neutral-500">
-          Approve or reject photos vendors have uploaded. A task only
-          counts as done once its photo is approved.
+          Approve or reject photos vendors have uploaded. The item is
+          already marked done — this is a record of what was uploaded,
+          not a gate on completion.
         </p>
       </div>
 

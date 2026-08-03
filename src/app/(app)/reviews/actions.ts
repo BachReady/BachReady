@@ -17,7 +17,6 @@ export async function reviewTask(
     .from("task_runs")
     .update({
       photo_status: decision,
-      done: decision === "approved",
       reviewed_by: user.id,
       reviewed_at: new Date().toISOString(),
     })

@@ -18,3 +18,15 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Inputs inherit font-size from whatever wraps them (often a text-sm
+   label), which can land under 16px. iOS Safari auto-zooms the page on
+   focus of any sub-16px input and doesn't reliably zoom back out on the
+   navigation that follows — that's the "loads zoomed in" bug, not a
+   missing viewport meta tag. Pinning this here overrides it everywhere,
+   including inputs that don't exist yet. */
+input,
+select,
+textarea {
+  font-size: 16px;
+}

@@ -510,27 +510,57 @@ function ChecklistSection({
           >
             <span className="text-sm">{item.item_text}</span>
             <div className="flex items-center gap-2">
-              <form
-                action={toggleRequiresPhoto.bind(
-                  null,
-                  propertyId,
-                  item.id,
-                  item.requires_photo,
-                )}
-              >
-                <button
-                  type="submit"
-                  className={`rounded px-2 py-1 text-xs font-medium ${
-                    item.requires_photo
-                      ? "bg-neutral-900 text-white"
-                      : "bg-neutral-200 text-neutral-600"
-                  }`}
+              {label === "security" ? (
+                <details open={item.requires_photo}>
+                  <summary className="cursor-pointer select-none text-xs text-neutral-400 hover:text-neutral-600">
+                    Photo override
+                  </summary>
+                  <form
+                    action={toggleRequiresPhoto.bind(
+                      null,
+                      propertyId,
+                      item.id,
+                      item.requires_photo,
+                    )}
+                    className="mt-1"
+                  >
+                    <button
+                      type="submit"
+                      className={`rounded px-2 py-1 text-xs font-medium ${
+                        item.requires_photo
+                          ? "bg-neutral-900 text-white"
+                          : "bg-neutral-200 text-neutral-600"
+                      }`}
+                    >
+                      {item.requires_photo
+                        ? "Photo required"
+                        : "No photo required"}
+                    </button>
+                  </form>
+                </details>
+              ) : (
+                <form
+                  action={toggleRequiresPhoto.bind(
+                    null,
+                    propertyId,
+                    item.id,
+                    item.requires_photo,
+                  )}
                 >
-                  {item.requires_photo
-                    ? "Photo required"
-                    : "No photo required"}
-                </button>
-              </form>
+                  <button
+                    type="submit"
+                    className={`rounded px-2 py-1 text-xs font-medium ${
+                      item.requires_photo
+                        ? "bg-neutral-900 text-white"
+                        : "bg-neutral-200 text-neutral-600"
+                    }`}
+                  >
+                    {item.requires_photo
+                      ? "Photo required"
+                      : "No photo required"}
+                  </button>
+                </form>
+              )}
               <form
                 action={moveChecklistItem.bind(
                   null,

@@ -135,8 +135,10 @@ export async function uploadTaskPhoto(
     .update({
       photo_url: path,
       photo_status: "uploaded",
+      photo_uploaded_at: new Date().toISOString(),
       reviewed_by: null,
       reviewed_at: null,
+      done: true,
     })
     .eq("id", taskRunId);
 
