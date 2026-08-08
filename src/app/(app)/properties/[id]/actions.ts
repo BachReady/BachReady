@@ -1,9 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
-type Label = "cleaning" | "inspection" | "security";
+type Label = "cleaning" | "readiness";
 
 export async function updateProperty(propertyId: string, formData: FormData) {
   const name = (formData.get("name") as string)?.trim();
@@ -21,6 +22,10 @@ export async function updateProperty(propertyId: string, formData: FormData) {
   revalidatePath("/dashboard");
 }
 
+// Anything added through this form is the PM's own request, never a
+// BachReady default — those only ever come from the readiness seed.
+// is_custom/added_by is what makes that distinction enforceable at the
+// RLS layer, not just a label in the UI.
 export async function addChecklistItem(
   propertyId: string,
   label: Label,
@@ -30,6 +35,10 @@ export async function addChecklistItem(
   if (!itemText) return;
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
   const { data: existing } = await supabase
     .from("checklist_templates")
@@ -46,6 +55,8 @@ export async function addChecklistItem(
     label,
     item_text: itemText,
     sort_order: nextOrder,
+    is_custom: true,
+    added_by: user.id,
   });
 
   revalidatePath(`/properties/${propertyId}`);

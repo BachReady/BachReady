@@ -5,7 +5,9 @@ import { getDecryptedAccessInfo } from "@/lib/access-info";
 import {
   markOrderCollected,
   markOrderDelivered,
-  raiseConsumableFlag,
+  markRestockOrderCollected,
+  markRestockOrderDelivered,
+  submitConsumablesCheck,
 } from "./actions";
 import { markVisitComplete } from "../../visit-actions";
 import { SubmitButton } from "@/components/submit-button";
@@ -20,7 +22,7 @@ type TaskRunRow = {
   photo_url: string | null;
   photo_status: "none" | "uploaded" | "approved" | "rejected";
   checklist_templates: {
-    label: "cleaning" | "inspection" | "security";
+    label: "cleaning" | "readiness";
     item_text: string;
     requires_photo: boolean;
     sort_order: number;
@@ -44,6 +46,33 @@ type OrderRow = {
 type HostConsumableOption = {
   id: string;
   name: string;
+  unit: string;
+};
+
+type ConsumableCheckLineRow = {
+  id: string;
+  quantity_needed: number | null;
+  no_stock_required: boolean;
+  host_consumables: { name: string } | null;
+};
+
+type ConsumableCheckRow = {
+  id: string;
+  submitted_at: string;
+  consumable_check_lines: ConsumableCheckLineRow[];
+};
+
+type RestockOrderLineRow = {
+  id: string;
+  quantity: number;
+  host_consumables: { name: string } | null;
+};
+
+type RestockOrderRow = {
+  id: string;
+  status: "generated" | "packed" | "collected" | "delivered";
+  collected_at: string | null;
+  restock_order_lines: RestockOrderLineRow[];
 };
 
 type VisitRow = {
@@ -64,6 +93,7 @@ type VisitRow = {
 
 const ORDER_STATUS_LABEL: Record<string, string> = {
   received: "Being packed",
+  generated: "Being packed",
   packed: "Ready for collection",
   collected: "Collected — deliver to property",
   delivered: "Delivered",
@@ -96,10 +126,11 @@ export default async function VendorVisitPage({
   const booking = visit.bookings;
 
   let cleaning: (TaskRunRow & { signedUrl: string | null })[] = [];
-  let inspection: (TaskRunRow & { signedUrl: string | null })[] = [];
-  let security: (TaskRunRow & { signedUrl: string | null })[] = [];
+  let readiness: (TaskRunRow & { signedUrl: string | null })[] = [];
   let order: OrderRow | null = null;
   let hostConsumables: HostConsumableOption[] = [];
+  let consumableCheck: ConsumableCheckRow | null = null;
+  let restockOrder: RestockOrderRow | null = null;
   let accessInfo = null;
   let notesByLabel: Record<string, string> = {};
   let ackedLabels = new Set<string>();
@@ -131,10 +162,9 @@ export default async function VendorVisitPage({
     );
 
     cleaning = sorted.filter((t) => t.checklist_templates?.label === "cleaning");
-    inspection = sorted.filter(
-      (t) => t.checklist_templates?.label === "inspection",
+    readiness = sorted.filter(
+      (t) => t.checklist_templates?.label === "readiness",
     );
-    security = sorted.filter((t) => t.checklist_templates?.label === "security");
 
     accessInfo = await getDecryptedAccessInfo(visit.property_id);
 
@@ -150,10 +180,30 @@ export default async function VendorVisitPage({
 
     const { data: hostConsumableRows } = await supabase
       .from("host_consumables")
-      .select("id, name")
+      .select("id, name, unit")
       .order("name");
 
     hostConsumables = (hostConsumableRows ?? []) as HostConsumableOption[];
+
+    const { data: consumableCheckRow } = await supabase
+      .from("consumable_checks")
+      .select(
+        "id, submitted_at, consumable_check_lines(id, quantity_needed, no_stock_required, host_consumables(name))",
+      )
+      .eq("visit_id", visit.id)
+      .maybeSingle();
+
+    consumableCheck = consumableCheckRow as unknown as ConsumableCheckRow | null;
+
+    const { data: restockOrderRow } = await supabase
+      .from("restock_orders")
+      .select(
+        "id, status, collected_at, restock_order_lines(id, quantity, host_consumables(name))",
+      )
+      .eq("visit_id", visit.id)
+      .maybeSingle();
+
+    restockOrder = restockOrderRow as unknown as RestockOrderRow | null;
 
     const { data: noteRows } = await supabase
       .from("property_section_notes")
@@ -198,7 +248,17 @@ export default async function VendorVisitPage({
       )}
 
       {order && (
-        <OrderSection order={order} visitId={visit.id} sectionTitle="Collect from depot — Guest order" />
+        <CollectionSection
+          title="Collect from depot — Guest order"
+          status={order.status}
+          collectedAt={order.collected_at}
+          lines={order.order_lines.map((line) => ({
+            id: line.id,
+            label: `${line.quantity}× ${line.packages?.name ?? line.catalogue_items?.name}`,
+          }))}
+          collectedAction={markOrderCollected.bind(null, order.id, visit.id)}
+          deliveredAction={markOrderDelivered.bind(null, order.id, visit.id)}
+        />
       )}
 
       {cleaning.length > 0 && (
@@ -216,22 +276,13 @@ export default async function VendorVisitPage({
       {requiresReadiness && (
         <>
           <SectionCard
-            title="BachReady — Inspection"
-            label="inspection"
-            tasks={inspection}
+            title="BachReady — Readiness"
+            label="readiness"
+            tasks={readiness}
             visitId={visit.id}
             propertyId={visit.property_id}
-            note={notesByLabel.inspection ?? null}
-            acknowledged={ackedLabels.has("inspection")}
-          />
-          <SectionCard
-            title="BachReady — Security"
-            label="security"
-            tasks={security}
-            visitId={visit.id}
-            propertyId={visit.property_id}
-            note={notesByLabel.security ?? null}
-            acknowledged={ackedLabels.has("security")}
+            note={notesByLabel.readiness ?? null}
+            acknowledged={ackedLabels.has("readiness")}
           />
 
           {accessInfo && (
@@ -273,44 +324,102 @@ export default async function VendorVisitPage({
           {hostConsumables.length > 0 && (
             <section className="rounded border border-neutral-200 bg-white p-4">
               <h2 className="mb-3 text-sm font-medium text-neutral-700">
-                Running low on something?
+                Consumables check
               </h2>
-              <form
-                action={raiseConsumableFlag.bind(
-                  null,
-                  visit.property_id,
-                  visit.id,
-                )}
-                className="flex flex-wrap items-end gap-2"
-              >
-                <label className="flex flex-col gap-1 text-sm">
-                  Item
-                  <select
-                    name="host_consumable_id"
-                    required
-                    className="rounded border border-neutral-300 px-3 py-2"
-                  >
-                    <option value="">Choose an item</option>
-                    {hostConsumables.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
-                      </option>
+              {consumableCheck ? (
+                <div className="flex flex-col gap-2">
+                  <p className="text-xs text-neutral-500">
+                    Submitted{" "}
+                    {new Date(consumableCheck.submitted_at).toLocaleString([], {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}
+                  </p>
+                  <ul className="flex flex-col gap-1">
+                    {consumableCheck.consumable_check_lines.map((line) => (
+                      <li
+                        key={line.id}
+                        className="flex items-center justify-between text-sm"
+                      >
+                        <span>{line.host_consumables?.name}</span>
+                        <span
+                          className={
+                            line.no_stock_required
+                              ? "text-green-700"
+                              : "font-medium text-amber-700"
+                          }
+                        >
+                          {line.no_stock_required
+                            ? "Stocked"
+                            : `${line.quantity_needed}× needed`}
+                        </span>
+                      </li>
                     ))}
-                  </select>
-                </label>
-                <label className="flex flex-1 flex-col gap-1 text-sm">
-                  Note (optional)
-                  <input
-                    name="note"
-                    placeholder="e.g. only one left"
-                    className="rounded border border-neutral-300 px-3 py-2"
-                  />
-                </label>
-                <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
-                  Flag it
-                </SubmitButton>
-              </form>
+                  </ul>
+                </div>
+              ) : (
+                <form
+                  action={submitConsumablesCheck.bind(null, visit.id)}
+                  className="flex flex-col gap-3"
+                >
+                  <p className="text-xs text-neutral-500">
+                    Check every item — enter how many are needed, or confirm
+                    none are required.
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    {hostConsumables.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 border-b border-neutral-100 pb-2"
+                      >
+                        <span className="text-sm">
+                          {item.name}
+                          {item.unit ? ` (${item.unit})` : ""}
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <input
+                            type="number"
+                            name={`qty_${item.id}`}
+                            min={0}
+                            placeholder="Qty"
+                            className="w-16 rounded border border-neutral-300 px-2 py-1 text-sm"
+                          />
+                          <label className="flex items-center gap-1 text-xs text-neutral-500">
+                            <input type="checkbox" name={`none_${item.id}`} />
+                            No stock needed
+                          </label>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <SubmitButton className="w-fit rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+                    Submit consumables check
+                  </SubmitButton>
+                </form>
+              )}
             </section>
+          )}
+
+          {restockOrder && (
+            <CollectionSection
+              title="Collect from depot — Consumables restock"
+              status={restockOrder.status}
+              collectedAt={restockOrder.collected_at}
+              lines={restockOrder.restock_order_lines.map((line) => ({
+                id: line.id,
+                label: `${line.quantity}× ${line.host_consumables?.name}`,
+              }))}
+              collectedAction={markRestockOrderCollected.bind(
+                null,
+                restockOrder.id,
+                visit.id,
+              )}
+              deliveredAction={markRestockOrderDelivered.bind(
+                null,
+                restockOrder.id,
+                visit.id,
+              )}
+            />
           )}
         </>
       )}
@@ -334,39 +443,44 @@ export default async function VendorVisitPage({
   );
 }
 
-function OrderSection({
-  order,
-  visitId,
-  sectionTitle,
+function CollectionSection({
+  title,
+  status,
+  collectedAt,
+  lines,
+  collectedAction,
+  deliveredAction,
 }: {
-  order: OrderRow;
-  visitId: string;
-  sectionTitle: string;
+  title: string;
+  status: string;
+  collectedAt: string | null;
+  lines: { id: string; label: string }[];
+  collectedAction: () => Promise<void>;
+  deliveredAction: () => Promise<void>;
 }) {
   return (
     <section className="rounded border border-neutral-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-medium text-neutral-700">{sectionTitle}</h2>
+        <h2 className="text-sm font-medium text-neutral-700">{title}</h2>
         <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-700">
-          {ORDER_STATUS_LABEL[order.status]}
+          {ORDER_STATUS_LABEL[status] ?? status}
         </span>
       </div>
 
       <ul className="mb-4 flex flex-col gap-2">
-        {order.order_lines.map((line) => (
+        {lines.map((line) => (
           <li key={line.id} className="text-sm">
-            {line.quantity}&times;{" "}
-            {line.packages?.name ?? line.catalogue_items?.name}
+            {line.label}
           </li>
         ))}
       </ul>
 
-      {order.status === "packed" && (
+      {status === "packed" && (
         <div className="flex flex-col gap-2">
           <p className="text-xs text-neutral-500">
             Depot will mark this collected when they hand it to you.
           </p>
-          <form action={markOrderCollected.bind(null, order.id, visitId)}>
+          <form action={collectedAction}>
             <button
               type="submit"
               className="text-xs text-neutral-400 underline hover:text-neutral-600"
@@ -376,15 +490,15 @@ function OrderSection({
           </form>
         </div>
       )}
-      {order.status === "collected" && (
+      {status === "collected" && (
         <div className="flex flex-col gap-3">
           <p className="text-xs text-neutral-500">
             Collected
-            {order.collected_at
-              ? ` at ${new Date(order.collected_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+            {collectedAt
+              ? ` at ${new Date(collectedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
               : ""}
           </p>
-          <form action={markOrderDelivered.bind(null, order.id, visitId)}>
+          <form action={deliveredAction}>
             <SubmitButton className="rounded bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
               Mark delivered
             </SubmitButton>

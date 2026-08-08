@@ -23,7 +23,7 @@ export type SectionTask = {
   photo_status: "none" | "uploaded" | "approved" | "rejected";
   signedUrl: string | null;
   checklist_templates: {
-    label: "cleaning" | "inspection" | "security";
+    label: "cleaning" | "readiness";
     item_text: string;
     requires_photo: boolean;
     sort_order: number;
@@ -52,7 +52,7 @@ export function SectionCard({
   acknowledged,
 }: {
   title: string;
-  label: "cleaning" | "inspection" | "security";
+  label: "cleaning" | "readiness";
   tasks: SectionTask[];
   visitId: string;
   propertyId: string;

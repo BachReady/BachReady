@@ -25,6 +25,7 @@ type ChecklistItem = {
   item_text: string;
   requires_photo: boolean;
   sort_order: number;
+  is_custom: boolean;
 };
 
 type VendorRow = {
@@ -77,13 +78,12 @@ export default async function PropertyDetailPage({
 
   const { data: items } = await supabase
     .from("checklist_templates")
-    .select("id, label, item_text, requires_photo, sort_order")
+    .select("id, label, item_text, requires_photo, sort_order, is_custom")
     .eq("property_id", id)
     .order("sort_order", { ascending: true });
 
   const cleaning = (items ?? []).filter((i) => i.label === "cleaning");
-  const inspection = (items ?? []).filter((i) => i.label === "inspection");
-  const security = (items ?? []).filter((i) => i.label === "security");
+  const readiness = (items ?? []).filter((i) => i.label === "readiness");
 
   const { data: noteRows } = await supabase
     .from("property_section_notes")
@@ -218,17 +218,10 @@ export default async function PropertyDetailPage({
       />
       <ChecklistSection
         propertyId={property.id}
-        label="inspection"
-        title="Inspection checklist"
-        items={inspection}
-        note={notesByLabel.inspection ?? ""}
-      />
-      <ChecklistSection
-        propertyId={property.id}
-        label="security"
-        title="Security checklist"
-        items={security}
-        note={notesByLabel.security ?? ""}
+        label="readiness"
+        title="BachReady readiness checklist"
+        items={readiness}
+        note={notesByLabel.readiness ?? ""}
       />
 
       <section className="rounded border border-neutral-200 bg-white p-4">
@@ -468,7 +461,7 @@ function ChecklistSection({
   note,
 }: {
   propertyId: string;
-  label: "cleaning" | "inspection" | "security";
+  label: "cleaning" | "readiness";
   title: string;
   items: ChecklistItem[];
   note: string;
@@ -476,6 +469,13 @@ function ChecklistSection({
   return (
     <section className="rounded border border-neutral-200 bg-white p-4">
       <h2 className="mb-3 text-sm font-medium text-neutral-700">{title}</h2>
+      {label === "readiness" && (
+        <p className="mb-3 text-xs text-neutral-500">
+          BachReady&apos;s six items are locked — every property carries the
+          same standard. Add your own items below the line; those are yours
+          to edit or remove.
+        </p>
+      )}
 
       <div className="mb-4 rounded border border-amber-200 bg-amber-50 p-3">
         <p className="mb-2 text-xs font-medium text-amber-800">
@@ -503,52 +503,28 @@ function ChecklistSection({
       </div>
 
       <ul className="mb-4 flex flex-col gap-2">
-        {items.map((item, index) => (
-          <li
-            key={item.id}
-            className="flex items-center justify-between gap-3 rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
-          >
-            <span className="text-sm">{item.item_text}</span>
-            <div className="flex items-center gap-2">
-              {label === "security" ? (
-                <details open={item.requires_photo}>
-                  <summary className="cursor-pointer select-none text-xs text-neutral-400 hover:text-neutral-600">
-                    Photo override
-                  </summary>
-                  <form
-                    action={toggleRequiresPhoto.bind(
-                      null,
-                      propertyId,
-                      item.id,
-                      item.requires_photo,
-                    )}
-                    className="mt-1"
-                  >
-                    <button
-                      type="submit"
-                      className={`rounded px-2 py-1 text-xs font-medium ${
-                        item.requires_photo
-                          ? "bg-neutral-900 text-white"
-                          : "bg-neutral-200 text-neutral-600"
-                      }`}
-                    >
-                      {item.requires_photo
-                        ? "Photo required"
-                        : "No photo required"}
-                    </button>
-                  </form>
-                </details>
-              ) : (
-                <form
-                  action={toggleRequiresPhoto.bind(
-                    null,
-                    propertyId,
-                    item.id,
-                    item.requires_photo,
-                  )}
-                >
-                  <button
-                    type="submit"
+        {items.map((item, index) => {
+          // BachReady's own readiness items are locked at the RLS layer —
+          // a PM can't edit or delete them there, so the controls that
+          // would silently no-op are hidden here rather than shown and
+          // failing quietly.
+          const isLocked = label === "readiness" && !item.is_custom;
+          return (
+            <li
+              key={item.id}
+              className="flex items-center justify-between gap-3 rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
+            >
+              <span className="text-sm">
+                {item.item_text}
+                {isLocked && (
+                  <span className="ml-2 rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-medium text-neutral-500">
+                    BachReady default
+                  </span>
+                )}
+              </span>
+              <div className="flex items-center gap-2">
+                {isLocked ? (
+                  <span
                     className={`rounded px-2 py-1 text-xs font-medium ${
                       item.requires_photo
                         ? "bg-neutral-900 text-white"
@@ -558,56 +534,84 @@ function ChecklistSection({
                     {item.requires_photo
                       ? "Photo required"
                       : "No photo required"}
-                  </button>
-                </form>
-              )}
-              <form
-                action={moveChecklistItem.bind(
-                  null,
-                  propertyId,
-                  label,
-                  item.id,
-                  "up",
+                  </span>
+                ) : (
+                  <>
+                    <form
+                      action={toggleRequiresPhoto.bind(
+                        null,
+                        propertyId,
+                        item.id,
+                        item.requires_photo,
+                      )}
+                    >
+                      <button
+                        type="submit"
+                        className={`rounded px-2 py-1 text-xs font-medium ${
+                          item.requires_photo
+                            ? "bg-neutral-900 text-white"
+                            : "bg-neutral-200 text-neutral-600"
+                        }`}
+                      >
+                        {item.requires_photo
+                          ? "Photo required"
+                          : "No photo required"}
+                      </button>
+                    </form>
+                    <form
+                      action={moveChecklistItem.bind(
+                        null,
+                        propertyId,
+                        label,
+                        item.id,
+                        "up",
+                      )}
+                    >
+                      <button
+                        type="submit"
+                        disabled={index === 0}
+                        className="rounded px-2 py-1 text-xs text-neutral-500 disabled:opacity-30"
+                      >
+                        ↑
+                      </button>
+                    </form>
+                    <form
+                      action={moveChecklistItem.bind(
+                        null,
+                        propertyId,
+                        label,
+                        item.id,
+                        "down",
+                      )}
+                    >
+                      <button
+                        type="submit"
+                        disabled={index === items.length - 1}
+                        className="rounded px-2 py-1 text-xs text-neutral-500 disabled:opacity-30"
+                      >
+                        ↓
+                      </button>
+                    </form>
+                    <form
+                      action={deleteChecklistItem.bind(
+                        null,
+                        propertyId,
+                        item.id,
+                      )}
+                    >
+                      <button
+                        type="submit"
+                        className="rounded px-2 py-1 text-xs text-neutral-400 hover:text-red-600"
+                      >
+                        Remove
+                      </button>
+                    </form>
+                  </>
                 )}
-              >
-                <button
-                  type="submit"
-                  disabled={index === 0}
-                  className="rounded px-2 py-1 text-xs text-neutral-500 disabled:opacity-30"
-                >
-                  ↑
-                </button>
-              </form>
-              <form
-                action={moveChecklistItem.bind(
-                  null,
-                  propertyId,
-                  label,
-                  item.id,
-                  "down",
-                )}
-              >
-                <button
-                  type="submit"
-                  disabled={index === items.length - 1}
-                  className="rounded px-2 py-1 text-xs text-neutral-500 disabled:opacity-30"
-                >
-                  ↓
-                </button>
-              </form>
-              <form
-                action={deleteChecklistItem.bind(null, propertyId, item.id)}
-              >
-                <button
-                  type="submit"
-                  className="rounded px-2 py-1 text-xs text-neutral-400 hover:text-red-600"
-                >
-                  Remove
-                </button>
-              </form>
-            </div>
-          </li>
-        ))}
+              </div>
+            </li>
+          );
+        })}
         {items.length === 0 && (
           <p className="text-sm text-neutral-500">No items yet.</p>
         )}

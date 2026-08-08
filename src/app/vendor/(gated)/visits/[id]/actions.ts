@@ -20,7 +20,7 @@ export async function markTaskDone(
 
 export async function acknowledgeSectionNote(
   visitId: string,
-  label: "cleaning" | "inspection" | "security",
+  label: "cleaning" | "readiness",
 ) {
   const supabase = await createClient();
   const {
@@ -68,34 +68,126 @@ export async function markOrderDelivered(orderId: string, visitId: string) {
   revalidatePath(`/vendor/visits/${visitId}`);
 }
 
-export async function raiseConsumableFlag(
-  propertyId: string,
+// Every host consumable needs an explicit outcome — a quantity needed,
+// or "no stock required" — not just silence. That's the whole point of
+// replacing the old single-item flag: a genuinely stocked property with
+// nothing to order still has to be able to pass, but only by actually
+// saying so, per item.
+export async function submitConsumablesCheck(
   visitId: string,
   formData: FormData,
 ) {
-  const hostConsumableId = formData.get("host_consumable_id") as string;
-  const note = (formData.get("note") as string)?.trim() || null;
-
-  if (!hostConsumableId) {
-    redirect(
-      `/vendor/visits/${visitId}?error=${encodeURIComponent(
-        "Choose an item to flag.",
-      )}`,
-    );
-  }
-
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  await supabase.from("consumable_flags").insert({
-    property_id: propertyId,
-    vendor_id: user.id,
-    host_consumable_id: hostConsumableId,
-    note,
-  });
+  const { data: hostConsumables } = await supabase
+    .from("host_consumables")
+    .select("id, name");
+
+  const items = hostConsumables ?? [];
+  const lines: {
+    host_consumable_id: string;
+    quantity_needed: number | null;
+    no_stock_required: boolean;
+  }[] = [];
+  const problems: string[] = [];
+
+  for (const item of items) {
+    const qtyRaw = formData.get(`qty_${item.id}`);
+    const noneChecked = formData.get(`none_${item.id}`) === "on";
+    const qty = qtyRaw ? parseInt(qtyRaw as string, 10) : 0;
+
+    if (noneChecked && qty > 0) {
+      problems.push(
+        `${item.name}: choose either a quantity or "no stock needed", not both.`,
+      );
+      continue;
+    }
+    if (!noneChecked && (!qty || qty <= 0)) {
+      problems.push(
+        `${item.name}: enter a quantity or check "no stock needed".`,
+      );
+      continue;
+    }
+
+    lines.push({
+      host_consumable_id: item.id,
+      quantity_needed: noneChecked ? null : qty,
+      no_stock_required: noneChecked,
+    });
+  }
+
+  if (problems.length > 0) {
+    redirect(
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(problems.join(" "))}`,
+    );
+  }
+
+  const { data: check, error: headerError } = await supabase
+    .from("consumable_checks")
+    .insert({ visit_id: visitId, submitted_by: user.id })
+    .select("id")
+    .single();
+
+  if (headerError || !check) {
+    redirect(
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(
+        headerError?.message ?? "Could not submit consumables check.",
+      )}`,
+    );
+  }
+
+  const { error: linesError } = await supabase
+    .from("consumable_check_lines")
+    .insert(lines.map((line) => ({ ...line, consumable_check_id: check.id })));
+
+  if (linesError) {
+    // Don't leave a stuck empty submission behind — visit_id is unique
+    // on consumable_checks, so a header with no lines would otherwise
+    // block ever retrying this visit's check.
+    await supabase.from("consumable_checks").delete().eq("id", check.id);
+    redirect(
+      `/vendor/visits/${visitId}?error=${encodeURIComponent(linesError.message)}`,
+    );
+  }
+
+  revalidatePath(`/vendor/visits/${visitId}`);
+}
+
+export async function markRestockOrderCollected(
+  orderId: string,
+  visitId: string,
+) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  await supabase
+    .from("restock_orders")
+    .update({
+      status: "collected",
+      collected_at: new Date().toISOString(),
+      collected_by: user.id,
+    })
+    .eq("id", orderId);
+
+  revalidatePath(`/vendor/visits/${visitId}`);
+}
+
+export async function markRestockOrderDelivered(
+  orderId: string,
+  visitId: string,
+) {
+  const supabase = await createClient();
+  await supabase
+    .from("restock_orders")
+    .update({ status: "delivered", delivered_at: new Date().toISOString() })
+    .eq("id", orderId);
 
   revalidatePath(`/vendor/visits/${visitId}`);
 }
