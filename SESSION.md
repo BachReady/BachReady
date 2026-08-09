@@ -31,17 +31,18 @@
   for hand-progressing a restock order through
   `generated → packed → collected → delivered` via the service role.
 
-All committed: `e79e864`, `a4a2040`.
+- **"Spa Chemical Level"** (cleaning, Bungalow 10) — retired
+  (migration 0021). Bungalow 10 confirmed as a test property, not a
+  real listing, so this was pre-spec placeholder data like the rest of
+  the 0019 batch. Its one task_run had no uploaded photo, so no
+  storage cleanup was needed. This closes out the cruft-retirement
+  pass entirely — nothing from that list is still open.
+
+All committed: `e79e864`, `a4a2040`, plus migration 0021 (pending
+commit).
 
 ## Deliberately not done
 
-- **"Spa Chemical Level"** (cleaning, Bungalow 10) — still live,
-  untouched. Circumstantial signals point to pre-spec placeholder data
-  (no spa referenced anywhere in the property's actual access info,
-  phrased as a raw reading rather than an instruction, born in the
-  same Aug 2 seeding burst as the confirmed cruft), but that's not
-  confirmation. Needs a real check on whether Bungalow 10 actually has
-  a spa before deciding.
 - **Admin depot dashboard for restock orders** — scoped out as a
   deliberate fast-follow, not needed to run the pilot. Guest orders
   have a packing dashboard; restock orders don't yet, hence the
