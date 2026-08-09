@@ -254,7 +254,7 @@ export default async function VendorVisitPage({
           collectedAt={order.collected_at}
           lines={order.order_lines.map((line) => ({
             id: line.id,
-            label: `${line.quantity}× ${line.packages?.name ?? line.catalogue_items?.name}`,
+            label: `${line.quantity}× ${line.packages?.name ?? line.catalogue_items?.name ?? "Item unavailable"}`,
           }))}
           collectedAction={markOrderCollected.bind(null, order.id, visit.id)}
           deliveredAction={markOrderDelivered.bind(null, order.id, visit.id)}

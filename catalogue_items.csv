@@ -1,0 +1,299 @@
+sku,name,category,band,unit,sourcing,price_cents,cost_cents,contains_alcohol,is_local_nz,origin_story,season_start_month,season_end_month,stocked,low_stock_threshold
+BR-FPF-001,"Bananas, loose",Fresh Produce — Fruit,Essentials,per kg,Wholesale,416,240,false,true,,,,false,
+BR-FPF-002,"Apples, Royal Gala",Fresh Produce — Fruit,Essentials,each,Wholesale,585,338,false,true,,,,false,
+BR-FPF-003,"Apples, Envy / Jazz premium",Fresh Produce — Fruit,Core,each,Wholesale,845,488,false,true,,,,false,
+BR-FPF-004,"Kiwifruit, Zespri SunGold",Fresh Produce — Fruit,Core,each,Wholesale,897,518,false,true,"Bay of Plenty — SunGold kiwifruit, bred in NZ, picked at peak Brix.",,,false,
+BR-FPF-005,Feijoas,Fresh Produce — Fruit,Premium,each,Artisan Direct,1105,722,false,true,,3.0,6.0,false,
+BR-FPF-006,Stonefruit,Fresh Produce — Fruit,Premium,each,Artisan Direct,1235,807,false,true,,12.0,2.0,false,
+BR-FPF-007,"Strawberries, punnet",Fresh Produce — Fruit,Core,punnet,Wholesale,845,488,false,true,,,,false,
+BR-FPF-008,"Blueberries, punnet",Fresh Produce — Fruit,Premium,punnet,Artisan Direct,975,638,false,true,,,,false,
+BR-FPF-009,Mixed berry selection,Fresh Produce — Fruit,Luxury,each,Artisan Direct,2080,1360,false,true,,,,false,
+BR-FPF-010,"Avocado, single",Fresh Produce — Fruit,Core,each,Wholesale,455,262,false,true,,,,false,
+BR-FPF-011,Lemons,Fresh Produce — Fruit,Essentials,each,Wholesale,390,225,false,true,,,,false,
+BR-FPF-012,"Seasonal fruit bowl, arranged",Fresh Produce — Fruit,Luxury,each,Artisan Direct,3640,2380,false,true,,,,false,
+BR-FPV-013,"Potatoes, Agria",Fresh Produce — Vegetables,Essentials,each,Wholesale,715,412,false,true,,,,false,
+BR-FPV-014,"Baby potatoes, gourmet",Fresh Produce — Vegetables,Core,each,Wholesale,975,562,false,true,,,,false,
+BR-FPV-015,"Kumara, orange",Fresh Produce — Vegetables,Core,each,Wholesale,845,488,false,true,,,,false,
+BR-FPV-016,Carrots,Fresh Produce — Vegetables,Essentials,each,Wholesale,390,225,false,true,,,,false,
+BR-FPV-017,"Onions, brown",Fresh Produce — Vegetables,Essentials,each,Wholesale,325,188,false,true,,,,false,
+BR-FPV-018,"Broccoli, single head",Fresh Produce — Vegetables,Essentials,each,Wholesale,455,262,false,true,,,,false,
+BR-FPV-019,"Asparagus, bunch",Fresh Produce — Vegetables,Premium,bunch,Artisan Direct,1105,722,false,true,,9.0,12.0,false,
+BR-FPV-020,Baby spinach,Fresh Produce — Vegetables,Core,each,Wholesale,585,338,false,true,,,,false,
+BR-FPV-021,Mixed salad leaves,Fresh Produce — Vegetables,Core,each,Wholesale,715,412,false,true,,,,false,
+BR-FPV-022,"Tomatoes, vine-ripened",Fresh Produce — Vegetables,Core,each,Wholesale,845,488,false,true,,,,false,
+BR-FPV-023,"Tomatoes, heirloom",Fresh Produce — Vegetables,Premium,each,Artisan Direct,1235,807,false,true,,,,false,
+BR-FPV-024,"Cucumber, telegraph",Fresh Produce — Vegetables,Essentials,each,Wholesale,390,225,false,true,,,,false,
+BR-FPV-025,"Capsicum, mixed",Fresh Produce — Vegetables,Core,each,Wholesale,780,450,false,true,,,,false,
+BR-FPV-026,"Mushrooms, button",Fresh Produce — Vegetables,Core,each,Wholesale,715,412,false,true,,,,false,
+BR-FPV-027,Courgette,Fresh Produce — Vegetables,Essentials,each,Wholesale,455,262,false,true,,,,false,
+BR-FPV-028,Roast vegetable prep pack,Fresh Produce — Vegetables,Core,each,Wholesale,1105,638,false,true,,,,false,
+BR-FPV-029,Living herb pot (basil or parsley),Fresh Produce — Vegetables,Core,each,Wholesale,715,412,false,true,,,,false,
+BR-B-030,Vogel's Original sliced loaf,Bakery,Essentials,each,Wholesale,715,412,false,true,"NZ-baked grain bread, a Kiwi breakfast fixture.",,,false,
+BR-B-031,White toast loaf,Bakery,Essentials,each,Wholesale,455,262,false,false,,,,false,
+BR-B-032,"Sourdough loaf, artisan",Bakery,Premium,each,Producer Trade,1170,585,false,false,,,,false,
+BR-B-033,Ciabatta or baguette,Bakery,Core,each,Wholesale,715,412,false,false,,,,false,
+BR-B-034,Bagels,Bakery,Core,each,Wholesale,845,488,false,false,,,,false,
+BR-B-035,English muffins,Bakery,Essentials,each,Wholesale,585,338,false,false,,,,false,
+BR-B-036,"Croissants, all-butter",Bakery,Premium,each,Producer Trade,1820,910,false,false,,,,false,
+BR-B-037,Pain au chocolat,Bakery,Premium,each,Producer Trade,1950,975,false,false,,,,false,
+BR-B-038,Brioche burger buns,Bakery,Core,each,Wholesale,845,488,false,false,,,,false,
+BR-B-039,Wraps / tortillas,Bakery,Essentials,each,Wholesale,585,338,false,false,,,,false,
+BR-B-040,Water crackers,Bakery,Essentials,each,Wholesale,455,262,false,false,,,,false,
+BR-B-041,Seeded artisan crackers,Bakery,Premium,each,Producer Trade,1105,552,false,false,,,,false,
+BR-B-042,Rutherford & Meyer fruit paste + wafers,Bakery,Luxury,each,Producer Trade,2080,1040,false,true,"Hamilton, Waikato — Dutch family cheesemakers, Gouda aged on wooden boards.",,,false,
+BR-DMC-043,"Milk, standard",Dairy — Milk & Cream,Essentials,2L,Wholesale,416,240,false,true,,,,false,
+BR-DMC-044,"Milk, standard (large)",Dairy — Milk & Cream,Core,2L,Wholesale,624,360,false,true,,,,false,
+BR-DMC-045,"Milk, trim",Dairy — Milk & Cream,Essentials,2L,Wholesale,416,240,false,true,,,,false,
+BR-DMC-046,"Milk, UHT long-life",Dairy — Milk & Cream,Essentials,2L,Wholesale,416,240,false,true,,,,false,
+BR-DMC-047,Lewis Road Creamery whole milk,Dairy — Milk & Cream,Premium,2L,Wholesale,715,412,false,true,"Puhoi, Auckland — grass-fed milk from a single Waikato herd, non-homogenised.",,,false,
+BR-DMC-048,Oat milk — Otis (NZ-made),Dairy — Milk & Cream,Premium,2L,Wholesale,845,488,false,true,"NZ-made oat milk, oats milled locally.",,,false,
+BR-DMC-049,Almond milk,Dairy — Milk & Cream,Core,2L,Wholesale,585,338,false,true,,,,false,
+BR-DMC-050,"Cream, pouring",Dairy — Milk & Cream,Core,2L,Wholesale,585,338,false,true,,,,false,
+BR-DMC-051,Lewis Road Creamery chocolate milk,Dairy — Milk & Cream,Core,2L,Wholesale,845,488,false,true,"Puhoi, Auckland — grass-fed milk from a single Waikato herd, non-homogenised.",,,false,
+BR-DB-052,"Butter, salted block",Dairy — Butter,Essentials,500g,Wholesale,845,488,false,true,,,,false,
+BR-DB-053,"Butter, mini block",Dairy — Butter,Essentials,250g,Wholesale,546,315,false,true,,,,false,
+BR-DB-054,"Butter, unsalted block",Dairy — Butter,Core,500g,Wholesale,897,518,false,true,,,,false,
+BR-DB-055,Lewis Road Creamery premium butter,Dairy — Butter,Premium,500g,Wholesale,1235,712,false,true,"Puhoi, Auckland — grass-fed milk from a single Waikato herd, non-homogenised.",,,false,
+BR-DB-056,Lewis Road Creamery garlic butter,Dairy — Butter,Premium,500g,Wholesale,1287,742,false,true,"Puhoi, Auckland — grass-fed milk from a single Waikato herd, non-homogenised.",,,false,
+BR-DB-057,"Butter portions, individual",Dairy — Butter,Essentials,500g,Wholesale,780,450,false,true,,,,false,
+BR-DC-058,Mainland tasty cheddar,Dairy — Cheese,Essentials,250g,Wholesale,1105,638,false,true,NZ cheddar — 'good things take time'.,,,false,
+BR-DC-059,Mainland Special Reserve vintage,Dairy — Cheese,Core,250g,Wholesale,1235,712,false,true,NZ cheddar — 'good things take time'.,,,false,
+BR-DC-060,Kāpiti Kikorangi blue,Dairy — Cheese,Premium,250g,Producer Trade,1287,644,false,true,Kāpiti Coast — named for the island sanctuary off the coast it's made near.,,,false,
+BR-DC-061,Whitestone Windsor Blue,Dairy — Cheese,Luxury,250g,Producer Trade,1755,878,false,true,"Oamaru, North Otago — North Otago limestone country, cave-aged since 1987.",,,false,
+BR-DC-062,Whitestone Totara Tasty,Dairy — Cheese,Premium,250g,Producer Trade,1430,715,false,true,"Oamaru, North Otago — North Otago limestone country, cave-aged since 1987.",,,false,
+BR-DC-063,"Meyer Gouda, aged",Dairy — Cheese,Premium,250g,Producer Trade,1365,682,false,true,"Hamilton, Waikato — Dutch family cheesemakers, Gouda aged on wooden boards.",,,false,
+BR-DC-064,Mahoe Aged Gouda,Dairy — Cheese,Luxury,250g,Producer Trade,1950,975,false,true,"Kerikeri, Northland — farmhouse Gouda from the Rosendale family's own herd.",,,false,
+BR-DC-065,Karikaas Vintage Leyden,Dairy — Cheese,Luxury,250g,Producer Trade,2015,1007,false,true,"Loburn, North Canterbury — traditional Dutch methods, raw-milk Leyden.",,,false,
+BR-DC-066,Puhoi Valley brie or camembert,Dairy — Cheese,Premium,250g,Producer Trade,1235,618,false,true,"Puhoi, Auckland — Bohemian settler dairy country north of Auckland.",,,false,
+BR-DC-067,Over the Moon Galactic Gold,Dairy — Cheese,Luxury,250g,Producer Trade,1885,943,false,true,"Putaruru, Waikato — small-batch buffalo, sheep and cow's milk cheese.",,,false,
+BR-DC-068,"NZ artisan cheese board, 4 varieties",Dairy — Cheese,Luxury,250g,Artisan Direct,6760,4420,false,true,,,,false,
+BR-DC-069,"NZ artisan cheese board, 3 varieties",Dairy — Cheese,Premium,250g,Artisan Direct,4680,3060,false,true,,,,false,
+BR-DC-070,Halloumi,Dairy — Cheese,Core,250g,Wholesale,975,562,false,true,,,,false,
+BR-DC-071,Feta,Dairy — Cheese,Core,250g,Wholesale,845,488,false,true,,,,false,
+BR-DC-072,Parmesan wedge,Dairy — Cheese,Core,250g,Wholesale,1105,638,false,true,,,,false,
+BR-DC-073,"Cream cheese, pottle",Dairy — Cheese,Essentials,250g,Wholesale,585,338,false,true,,,,false,
+BR-DY-074,"Anchor Uno yoghurt, single-serve",Dairy — Yoghurt,Essentials,each,Wholesale,715,412,false,true,,,,false,
+BR-DY-075,"Greek yoghurt, natural",Dairy — Yoghurt,Core,1kg,Wholesale,975,562,false,true,,,,false,
+BR-DY-076,Puhoi Valley yoghurt,Dairy — Yoghurt,Premium,1kg,Producer Trade,1105,552,false,true,"Puhoi, Auckland — Bohemian settler dairy country north of Auckland.",,,false,
+BR-DY-077,Clevedon Buffalo yoghurt,Dairy — Yoghurt,Luxury,1kg,Producer Trade,1755,878,false,true,"Clevedon, South Auckland — New Zealand's first water buffalo dairy.",,,false,
+BR-E-078,"Eggs, cage-free",Eggs,Essentials,dozen,Wholesale,715,412,false,true,,,,false,
+BR-E-079,"Eggs, free-range",Eggs,Core,dozen,Wholesale,975,562,false,true,,,,false,
+BR-E-080,"Eggs, free-range (large)",Eggs,Core,dozen,Wholesale,1495,862,false,true,,,,false,
+BR-E-081,Otago Omega free-range eggs,Eggs,Premium,dozen,Wholesale,1755,1012,false,true,"Otago — free-range eggs, omega-enriched.",,,false,
+BR-E-082,"Eggs, certified organic free-range",Eggs,Luxury,dozen,Wholesale,1560,900,false,true,,,,false,
+BR-MP-083,Hellers streaky bacon,Meat & Poultry,Essentials,pack,Wholesale,1105,638,false,true,"Christchurch — Kiwi butchery brand, family-founded.",,,false,
+BR-MP-084,"Free-range bacon, butcher",Meat & Poultry,Premium,pack,Producer Trade,1625,812,false,true,,,,false,
+BR-MP-085,Hellers precooked sausages,Meat & Poultry,Essentials,pack,Wholesale,1040,600,false,true,"Christchurch — Kiwi butchery brand, family-founded.",,,false,
+BR-MP-086,"Butcher beef sausages, premium",Meat & Poultry,Premium,pack,Producer Trade,1820,910,false,true,,,,false,
+BR-MP-087,"Chicken breast, skinless",Meat & Poultry,Core,pack,Wholesale,1625,938,false,true,,,,false,
+BR-MP-088,Free-range chicken breast,Meat & Poultry,Premium,pack,Wholesale,2275,1312,false,true,,,,false,
+BR-MP-089,Beef mince,Meat & Poultry,Essentials,pack,Wholesale,1755,1012,false,true,,,,false,
+BR-MP-090,Wagyu-cross beef mince,Meat & Poultry,Premium,pack,Producer Trade,2470,1235,false,true,,,,false,
+BR-MP-091,Scotch fillet steak,Meat & Poultry,Premium,pack,Artisan Direct,4420,2890,false,true,,,,false,
+BR-MP-092,Eye fillet steak,Meat & Poultry,Luxury,pack,Artisan Direct,5980,3910,false,true,,,,false,
+BR-MP-093,"Lamb rack, frenched",Meat & Poultry,Luxury,pack,Artisan Direct,5460,3570,false,true,,,,false,
+BR-MP-094,Lamb loin chops,Meat & Poultry,Premium,pack,Artisan Direct,2860,1870,false,true,,,,false,
+BR-MP-095,Cervena venison medallions,Meat & Poultry,Luxury,pack,Artisan Direct,4940,3230,false,true,"NZ high country — farm-raised venison, a NZ-defined quality standard.",,,false,
+BR-MP-096,Pork belly,Meat & Poultry,Core,pack,Wholesale,1950,1125,false,true,,,,false,
+BR-MP-097,"BBQ mixed pack (sausages, patties, skewers)",Meat & Poultry,Core,pack,Wholesale,3380,1950,false,true,,,,false,
+BR-MP-098,"BBQ premium pack (scotch, lamb, gourmet sausage)",Meat & Poultry,Premium,pack,Wholesale,6760,3900,false,true,,,,false,
+BR-S-099,"Greenshell mussels, fresh live",Seafood,Core,pack,Artisan Direct,1755,1148,false,true,"Marlborough Sounds — NZ's own mussel species, farmed on longlines.",,,false,
+BR-S-100,"Greenshell mussels, half-shell frozen",Seafood,Essentials,pack,Wholesale,1235,712,false,true,"Marlborough Sounds — NZ's own mussel species, farmed on longlines.",,,false,
+BR-S-101,Ōra King salmon fillet,Seafood,Luxury,pack,Artisan Direct,4420,2890,false,true,Marlborough Sounds — the only king salmon farmed in NZ's cold ocean currents.,,,false,
+BR-S-102,"Mt Cook Alpine salmon, hot-smoked",Seafood,Premium,pack,Artisan Direct,2405,1572,false,true,"Twizel, Mackenzie Country — raised in glacial canal water at 500m.",,,false,
+BR-S-103,"Manuka-smoked salmon, cold",Seafood,Premium,pack,Producer Trade,1755,878,false,true,,,,false,
+BR-S-104,"Bluff oysters, dozen",Seafood,Luxury,dozen,Artisan Direct,12350,8075,false,true,"Foveaux Strait — dredged wild, a six-month season and nothing like it.",3.0,8.0,false,
+BR-S-105,"Pacific oysters, dozen",Seafood,Premium,dozen,Artisan Direct,4940,3230,false,true,,,,false,
+BR-S-106,Snapper fillets,Seafood,Premium,pack,Artisan Direct,3380,2210,false,true,,,,false,
+BR-S-107,Crayfish tail (seasonal),Seafood,Luxury,pack,Artisan Direct,11050,7225,false,true,,,,false,
+BR-S-108,"Prawns, raw peeled",Seafood,Core,pack,Wholesale,1950,1125,false,true,,,,false,
+BR-S-109,Whitebait,Seafood,Luxury,pack,Artisan Direct,8450,5525,false,true,West Coast rivers — a fiercely short season and a NZ institution.,8.0,11.0,false,
+BR-S-110,"Smoked mussels, tin",Seafood,Essentials,pack,Wholesale,715,412,false,true,,,,false,
+BR-DEL-111,Shaved ham,Deli & Charcuterie,Essentials,pack,Wholesale,845,488,false,false,,,,false,
+BR-DEL-112,NZ artisan salami,Deli & Charcuterie,Premium,pack,Producer Trade,1430,715,false,false,,,,false,
+BR-DEL-113,"Charcuterie selection, curated",Deli & Charcuterie,Luxury,pack,Artisan Direct,5460,3570,false,false,,,,false,
+BR-DEL-114,Marinated olives,Deli & Charcuterie,Core,pack,Wholesale,975,562,false,false,,,,false,
+BR-DEL-115,Hummus,Deli & Charcuterie,Essentials,pack,Wholesale,650,375,false,false,,,,false,
+BR-DEL-116,Artisan dip trio,Deli & Charcuterie,Premium,pack,Producer Trade,2145,1072,false,false,,,,false,
+BR-DEL-117,Duck liver pâté,Deli & Charcuterie,Luxury,pack,Artisan Direct,2340,1530,false,false,,,,false,
+BR-PB-118,Weet-Bix,Pantry — Breakfast,Essentials,pack,Wholesale,845,488,false,true,"Sanitarium, Auckland — the Kiwi kid's breakfast.",,,true,6.0
+BR-PB-119,"Hubbards muesli, toasted",Pantry — Breakfast,Core,pack,Wholesale,1027,592,false,true,"Auckland — Dick Hubbard's cereals, since 1990.",,,true,6.0
+BR-PB-120,Artisan toasted granola,Pantry — Breakfast,Premium,pack,Producer Trade,1820,910,false,false,,,,true,6.0
+BR-PB-121,Porridge oats,Pantry — Breakfast,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-PB-122,Instant oat sachets,Pantry — Breakfast,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-PB-123,Cornflakes,Pantry — Breakfast,Essentials,pack,Wholesale,650,375,false,false,,,,true,6.0
+BR-PB-124,"Kids cereal, single-serve variety pack",Pantry — Breakfast,Essentials,each,Wholesale,1105,638,false,false,,,,true,6.0
+BR-PB-125,"Bircher muesli pottle, single-serve",Pantry — Breakfast,Core,each,Wholesale,1170,675,false,false,,,,true,6.0
+BR-PSH-126,Marmite — Sanitarium,Pantry — Spreads & Honey,Essentials,jar,Wholesale,780,450,false,true,"Auckland — Marmite made in Christchurch; the NZ one, not the British one.",,,true,6.0
+BR-PSH-127,Vegemite,Pantry — Spreads & Honey,Essentials,jar,Wholesale,715,412,false,false,,,,true,6.0
+BR-PSH-128,Pic's Peanut Butter,Pantry — Spreads & Honey,Core,jar,Wholesale,1235,712,false,true,"Nelson — really good peanut butter, made from Hi-Oleic Australian peanuts.",,,true,6.0
+BR-PSH-129,"Pic's Peanut Butter slugs, single-serve",Pantry — Spreads & Honey,Essentials,each,Wholesale,975,562,false,true,"Nelson — really good peanut butter, made from Hi-Oleic Australian peanuts.",,,true,6.0
+BR-PSH-130,Barker's boysenberry jam,Pantry — Spreads & Honey,Essentials,jar,Wholesale,845,488,false,true,"Geraldine, South Canterbury — fruit growers turned preserve makers since 1969.",,,true,6.0
+BR-PSH-131,Anathoth Farm jam,Pantry — Spreads & Honey,Premium,jar,Producer Trade,1235,618,false,true,"Anathoth Farm, Canterbury — small-batch preserves, farm-founded.",,,true,6.0
+BR-PSH-132,"Jam & honey mini jars, assorted",Pantry — Spreads & Honey,Core,jar,Wholesale,1430,825,false,false,,,,true,6.0
+BR-PSH-133,"Clover honey, NZ",Pantry — Spreads & Honey,Essentials,jar,Wholesale,1235,712,false,false,,,,true,6.0
+BR-PSH-134,Manuka honey UMF 5+,Pantry — Spreads & Honey,Core,jar,Producer Trade,2860,1430,false,true,"Harvested from NZ mānuka, UMF-graded for potency.",,,true,6.0
+BR-PSH-135,Manuka honey UMF 10+,Pantry — Spreads & Honey,Premium,jar,Producer Trade,4940,2470,false,true,"Harvested from NZ mānuka, UMF-graded for potency.",,,true,6.0
+BR-PSH-136,Manuka honey UMF 20+,Pantry — Spreads & Honey,Luxury,jar,Producer Trade,10140,5070,false,true,"Harvested from NZ mānuka, UMF-graded for potency.",,,true,6.0
+BR-PSH-137,"Lemon curd, artisan",Pantry — Spreads & Honey,Premium,jar,Producer Trade,1430,715,false,false,,,,true,6.0
+BR-PSH-138,Nutella,Pantry — Spreads & Honey,Essentials,jar,Wholesale,975,562,false,false,,,,true,6.0
+BR-PCS-139,Watties tomato sauce,Pantry — Condiments & Sauces,Essentials,bottle,Wholesale,715,412,false,false,,,,true,6.0
+BR-PCS-140,Dijon mustard,Pantry — Condiments & Sauces,Essentials,bottle,Wholesale,585,338,false,false,,,,true,6.0
+BR-PCS-141,Mayonnaise,Pantry — Condiments & Sauces,Essentials,bottle,Wholesale,715,412,false,false,,,,true,6.0
+BR-PCS-142,"Artisan aioli, NZ-made",Pantry — Condiments & Sauces,Premium,bottle,Producer Trade,1235,618,false,false,,,,true,6.0
+BR-PCS-143,Kaitaia Fire chilli sauce,Pantry — Condiments & Sauces,Premium,bottle,Producer Trade,1430,715,false,true,"Kaitaia, Far North — NZ's original chilli sauce, made since 1985.",,,true,6.0
+BR-PCS-144,Culley's hot sauce,Pantry — Condiments & Sauces,Premium,bottle,Producer Trade,1300,650,false,true,"Auckland — small-batch hot sauces, a cult NZ following.",,,true,6.0
+BR-PCS-145,Barker's chutney or relish,Pantry — Condiments & Sauces,Core,bottle,Wholesale,975,562,false,true,"Geraldine, South Canterbury — fruit growers turned preserve makers since 1969.",,,true,6.0
+BR-PCS-146,BBQ sauce,Pantry — Condiments & Sauces,Essentials,bottle,Wholesale,650,375,false,false,,,,true,6.0
+BR-PCS-147,Soy sauce,Pantry — Condiments & Sauces,Essentials,bottle,Wholesale,520,300,false,false,,,,true,6.0
+BR-PCS-148,Fresh pesto,Pantry — Condiments & Sauces,Core,bottle,Wholesale,975,562,false,false,,,,true,6.0
+BR-POV-149,"Olive oil, everyday",Pantry — Oils & Vinegars,Essentials,bottle,Wholesale,1235,712,false,false,,,,true,6.0
+BR-POV-150,Telegraph Hill extra virgin olive oil,Pantry — Oils & Vinegars,Premium,bottle,Producer Trade,2080,1040,false,true,"Hawke's Bay — estate-grown olives, cold-pressed.",,,true,6.0
+BR-POV-151,Village Press extra virgin olive oil,Pantry — Oils & Vinegars,Premium,bottle,Producer Trade,3120,1560,false,true,Hawke's Bay — award-winning single-estate extra virgin olive oil.,,,true,6.0
+BR-POV-152,Truffle oil,Pantry — Oils & Vinegars,Luxury,bottle,Artisan Direct,3640,2380,false,false,,,,true,6.0
+BR-POV-153,Balsamic vinegar,Pantry — Oils & Vinegars,Core,bottle,Wholesale,1105,638,false,false,,,,true,6.0
+BR-POV-154,"Cooking oil, canola",Pantry — Oils & Vinegars,Essentials,bottle,Wholesale,845,488,false,false,,,,true,6.0
+BR-PDG-155,Spaghetti,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,364,210,false,false,,,,true,6.0
+BR-PDG-156,Penne,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,364,210,false,false,,,,true,6.0
+BR-PDG-157,Fresh pasta,Pantry — Dry Goods & Staples,Core,pack,Wholesale,1105,638,false,false,,,,true,6.0
+BR-PDG-158,"Rice, jasmine",Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-PDG-159,"Microwave rice, single-serve",Pantry — Dry Goods & Staples,Essentials,each,Wholesale,585,338,false,false,,,,true,6.0
+BR-PDG-160,Watties pasta sauce,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-PDG-161,"Artisan pasta sauce, NZ-made",Pantry — Dry Goods & Staples,Premium,pack,Producer Trade,1235,618,false,false,,,,true,6.0
+BR-PDG-162,Tinned tomatoes,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,325,188,false,false,,,,true,6.0
+BR-PDG-163,Coconut cream,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,416,240,false,false,,,,true,6.0
+BR-PDG-164,"Liquid stock, chicken or vegetable",Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-PDG-165,Tinned tuna,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,364,210,false,false,,,,true,6.0
+BR-PDG-166,Baked beans,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,416,240,false,false,,,,true,6.0
+BR-PDG-167,Instant noodles,Pantry — Dry Goods & Staples,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-PBS-168,Salt & pepper starter set,Pantry — Baking & Seasoning,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-PBS-169,Marlborough sea salt flakes,Pantry — Baking & Seasoning,Premium,pack,Producer Trade,1430,715,false,true,Marlborough — solar-evaporated from Pacific seawater at Lake Grassmere.,,,true,6.0
+BR-PBS-170,Peppercorn grinder,Pantry — Baking & Seasoning,Core,pack,Wholesale,845,488,false,false,,,,true,6.0
+BR-PBS-171,"Sugar, white",Pantry — Baking & Seasoning,Essentials,pack,Wholesale,325,188,false,false,,,,true,6.0
+BR-PBS-172,Plain flour,Pantry — Baking & Seasoning,Essentials,pack,Wholesale,455,262,false,false,,,,true,6.0
+BR-PBS-173,Pancake shaker mix,Pantry — Baking & Seasoning,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-PBS-174,Maple syrup,Pantry — Baking & Seasoning,Core,pack,Wholesale,1430,825,false,false,,,,true,6.0
+BR-CST-175,Whittaker's Creamy Milk block,Chocolate & Sweet Treats,Essentials,500g,Wholesale,845,488,false,true,"Porirua, Wellington — bean-to-bar since 1896, still family-owned.",,,true,6.0
+BR-CST-176,Whittaker's block selection,Chocolate & Sweet Treats,Core,500g,Wholesale,2340,1350,false,true,"Porirua, Wellington — bean-to-bar since 1896, still family-owned.",,,true,6.0
+BR-CST-177,Whittaker's mini slabs,Chocolate & Sweet Treats,Essentials,each,Wholesale,975,562,false,true,"Porirua, Wellington — bean-to-bar since 1896, still family-owned.",,,true,6.0
+BR-CST-178,Devonport Chocolates gift box,Chocolate & Sweet Treats,Luxury,each,Producer Trade,3640,1820,false,true,"Devonport, Auckland — hand-finished truffles and ganache.",,,true,6.0
+BR-CST-179,Wellington Chocolate Factory bar,Chocolate & Sweet Treats,Premium,each,Producer Trade,1625,812,false,true,"Wellington — bean-to-bar, Pacific-sourced cacao, hand-wrapped.",,,true,6.0
+BR-CST-180,Ocho single-origin bar,Chocolate & Sweet Treats,Premium,each,Producer Trade,1690,845,false,true,"Dunedin — single-origin bean-to-bar, crowd-funded by locals.",,,true,6.0
+BR-CST-181,Bennetto organic chocolate truffles,Chocolate & Sweet Treats,Premium,each,Producer Trade,1495,748,false,true,"Nelson — organic, fairtrade, naturally sweetened chocolate.",,,true,6.0
+BR-CST-182,Griffin's Toffee Pops,Chocolate & Sweet Treats,Essentials,each,Wholesale,585,338,false,true,Auckland — biscuit-maker since 1864; Toffee Pops are a national habit.,,,true,6.0
+BR-CST-183,Griffin's Chocolate Chippie / Squiggles,Chocolate & Sweet Treats,Essentials,each,Wholesale,585,338,false,true,Auckland — biscuit-maker since 1864; Toffee Pops are a national habit.,,,true,6.0
+BR-CST-184,Cookie Time cookie,Chocolate & Sweet Treats,Essentials,each,Wholesale,455,262,false,true,"Christchurch — the original Kiwi cookie, baked since 1983.",,,true,6.0
+BR-CST-185,Artisan shortbread,Chocolate & Sweet Treats,Premium,each,Producer Trade,1560,780,false,false,,,,true,6.0
+BR-CST-186,Bakery afghans or brownies,Chocolate & Sweet Treats,Core,each,Producer Trade,1560,780,false,false,,,,true,6.0
+BR-CST-187,Tip Top Hokey Pokey ice cream,Chocolate & Sweet Treats,Essentials,each,Wholesale,1105,638,false,true,Auckland — Hokey Pokey is NZ's own invention and second-favourite flavour.,,,true,6.0
+BR-CST-188,Kāpiti ice cream,Chocolate & Sweet Treats,Premium,each,Producer Trade,1625,812,false,true,Kāpiti Coast — named for the island sanctuary off the coast it's made near.,,,true,6.0
+BR-CST-189,Duck Island ice cream,Chocolate & Sweet Treats,Luxury,each,Producer Trade,1950,975,false,true,Hamilton — small-batch ice cream with a serious flavour reputation.,,,true,6.0
+BR-CST-190,Pineapple Lumps,Chocolate & Sweet Treats,Essentials,each,Wholesale,455,262,false,false,,,,true,6.0
+BR-CST-191,Party mix / Jet Planes,Chocolate & Sweet Treats,Essentials,each,Wholesale,455,262,false,false,,,,true,6.0
+BR-SS-192,Bluebird Original chips,Savoury Snacks,Essentials,pack,Wholesale,520,300,false,false,,,,true,6.0
+BR-SS-193,Proper Crisps,Savoury Snacks,Premium,pack,Producer Trade,975,488,false,true,"Nelson — hand-cooked in small batches, skin-on.",,,true,6.0
+BR-SS-194,Heartland chips,Savoury Snacks,Core,pack,Wholesale,650,375,false,true,Timaru — chips from South Canterbury potatoes.,,,true,6.0
+BR-SS-195,"Mixed nuts, roasted",Savoury Snacks,Core,pack,Wholesale,1105,638,false,false,,,,true,6.0
+BR-SS-196,"Pistachios, roasted & salted",Savoury Snacks,Premium,pack,Wholesale,1560,900,false,false,,,,true,6.0
+BR-SS-197,"NZ beef jerky, artisan",Savoury Snacks,Premium,pack,Producer Trade,1235,618,false,false,,,,true,6.0
+BR-SS-198,Ready-to-eat popcorn,Savoury Snacks,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-SS-199,Corn chips,Savoury Snacks,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-SS-200,Fresh salsa,Savoury Snacks,Core,pack,Wholesale,845,488,false,false,,,,true,6.0
+BR-SS-201,Rice crackers,Savoury Snacks,Essentials,pack,Wholesale,455,262,false,false,,,,true,6.0
+BR-C-202,Nescafé Gold instant,Coffee,Essentials,200g,Wholesale,1235,712,false,false,,,,true,6.0
+BR-C-203,Moccona instant,Coffee,Essentials,200g,Wholesale,1170,675,false,false,,,,true,6.0
+BR-C-204,Greggs plunger ground,Coffee,Essentials,200g,Wholesale,975,562,false,false,,,,true,6.0
+BR-C-205,Havana Coffee Works beans,Coffee,Premium,200g,Producer Trade,2340,1170,false,true,Wellington — roasting in the capital since 1989.,,,true,6.0
+BR-C-206,Coffee Supreme beans,Coffee,Premium,200g,Producer Trade,2405,1202,false,true,Wellington — a defining NZ specialty roaster.,,,true,6.0
+BR-C-207,Atomic Coffee Roasters beans,Coffee,Premium,200g,Producer Trade,2210,1105,false,true,"Auckland — Kingsland roastery, one of NZ's earliest specialty roasters.",,,true,6.0
+BR-C-208,Allpress espresso beans,Coffee,Premium,200g,Producer Trade,2275,1138,false,true,"Auckland — Michael Allpress's air-roasted espresso, now global.",,,true,6.0
+BR-C-209,Flight Coffee single-origin beans,Coffee,Luxury,each,Producer Trade,3380,1690,false,true,"Wellington — single-origin, direct-trade sourcing.",,,true,6.0
+BR-C-210,"Nespresso-compatible pods, NZ roaster",Coffee,Core,200g,Wholesale,1235,712,false,false,,,,true,6.0
+BR-C-211,Single-serve drip coffee bags,Coffee,Core,each,Wholesale,1430,825,false,false,,,,true,6.0
+BR-T-212,Bell Tea,Tea,Essentials,pack,Wholesale,845,488,false,true,"Dunedin — NZ's oldest tea brand, blended since 1898.",,,true,6.0
+BR-T-213,Dilmah English Breakfast,Tea,Essentials,pack,Wholesale,650,375,false,false,,,,true,6.0
+BR-T-214,Twinings Earl Grey,Tea,Core,pack,Wholesale,975,562,false,false,,,,true,6.0
+BR-T-215,"Zealong NZ-grown oolong, loose leaf",Tea,Luxury,per kg,Producer Trade,4420,2210,false,true,"Waikato — the only commercially grown tea in New Zealand, certified organic.",,,true,6.0
+BR-T-216,Herbal tea selection,Tea,Core,pack,Wholesale,975,562,false,false,,,,true,6.0
+BR-T-217,Chamomile or peppermint tea,Tea,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-T-218,Chai concentrate,Tea,Core,pack,Wholesale,1235,712,false,false,,,,true,6.0
+BR-BN-219,Charlie's orange juice,Beverages — Non-Alcoholic,Essentials,each,Wholesale,897,518,false,true,"Auckland — 'honest' juice, started by three mates with a juicer.",,,true,6.0
+BR-BN-220,Fresh-squeezed orange juice,Beverages — Non-Alcoholic,Premium,each,Wholesale,1430,825,false,false,,,,true,6.0
+BR-BN-221,"Apple juice, NZ-pressed",Beverages — Non-Alcoholic,Core,each,Wholesale,845,488,false,false,,,,true,6.0
+BR-BN-222,L&P,Beverages — Non-Alcoholic,Essentials,each,Wholesale,585,338,false,true,"Paeroa — 'world famous in New Zealand', and only sort of a joke.",,,true,6.0
+BR-BN-223,L&P cans,Beverages — Non-Alcoholic,Essentials,each,Wholesale,845,488,false,true,"Paeroa — 'world famous in New Zealand', and only sort of a joke.",,,true,6.0
+BR-BN-224,Coca-Cola,Beverages — Non-Alcoholic,Essentials,each,Wholesale,585,338,false,false,,,,true,6.0
+BR-BN-225,Phoenix Organic cola or lemonade,Beverages — Non-Alcoholic,Premium,each,Wholesale,1625,938,false,true,"Auckland — NZ's original organic soft drink, since 1986.",,,true,6.0
+BR-BN-226,Karma Cola,Beverages — Non-Alcoholic,Premium,each,Wholesale,1560,900,false,true,"Fairtrade cola made with real cola nut from Sierra Leone, NZ-founded.",,,true,6.0
+BR-BN-227,Bundaberg ginger beer,Beverages — Non-Alcoholic,Core,each,Wholesale,1235,712,false,false,,,,true,6.0
+BR-BN-228,Antipodes sparkling water,Beverages — Non-Alcoholic,Premium,each,Producer Trade,715,358,false,true,"Otakiri, Bay of Plenty — deep artesian water, carbon-zero certified.",,,true,6.0
+BR-BN-229,Antipodes still water,Beverages — Non-Alcoholic,Premium,each,Producer Trade,650,325,false,true,"Otakiri, Bay of Plenty — deep artesian water, carbon-zero certified.",,,true,6.0
+BR-BN-230,Coconut water,Beverages — Non-Alcoholic,Core,each,Wholesale,845,488,false,false,,,,true,6.0
+BR-BN-231,Daily Organics kombucha,Beverages — Non-Alcoholic,Premium,each,Producer Trade,2080,1040,false,true,"Auckland — raw, organic kombucha.",,,true,6.0
+BR-BN-232,Good Buzz kombucha,Beverages — Non-Alcoholic,Premium,each,Producer Trade,2015,1007,false,true,Mount Maunganui — small-batch kombucha brewed in the Bay.,,,true,6.0
+BR-W-233,Lindauer Brut,Wine,Essentials,750ml,Wholesale,1820,1050,true,true,"NZ méthode traditionnelle, the default celebration bottle.",,,false,
+BR-W-234,Kim Crawford Sauvignon Blanc,Wine,Core,750ml,Wholesale,2470,1425,true,true,Marlborough — a Sauvignon that travelled further than most.,,,false,
+BR-W-235,Villa Maria Private Bin Sauvignon Blanc,Wine,Core,750ml,Wholesale,2340,1350,true,true,"Marlborough/Auckland — founded 1961, long NZ's largest family winery.",,,false,
+BR-W-236,Cloudy Bay Sauvignon Blanc,Wine,Luxury,750ml,Wholesale,5460,3150,true,true,Marlborough — the wine that put NZ Sauvignon Blanc on the map.,,,false,
+BR-W-237,Greywacke Sauvignon Blanc,Wine,Luxury,750ml,Wholesale,4940,2850,true,true,"Marlborough — Kevin Judd's own label, after founding Cloudy Bay.",,,false,
+BR-W-238,Yealands Estate Pinot Gris,Wine,Core,750ml,Wholesale,2600,1500,true,true,"Awatere Valley, Marlborough — carbon-zero certified from day one.",,,false,
+BR-W-239,Marlborough rosé,Wine,Core,750ml,Wholesale,2535,1462,true,false,,,,false,
+BR-W-240,Craggy Range Chardonnay,Wine,Premium,750ml,Wholesale,4420,2550,true,true,"Hawke's Bay — single-vineyard, Te Mata Peak behind it.",,,false,
+BR-W-241,Kumeu River Estate Chardonnay,Wine,Luxury,750ml,Wholesale,6240,3600,true,true,"Kumeu, Auckland — Brajkovich family Chardonnay, world-rated.",,,false,
+BR-W-242,Mt Difficulty Bannockburn Pinot Noir,Wine,Luxury,750ml,Wholesale,7150,4125,true,true,"Bannockburn, Central Otago — schist terraces above the Kawarau.",,,false,
+BR-W-243,Felton Road Bannockburn Pinot Noir,Wine,Luxury,750ml,Wholesale,11050,6375,true,true,"Bannockburn, Central Otago — biodynamic, single-vineyard Pinot Noir.",,,false,
+BR-W-244,Rippon Mature Vine Pinot Noir,Wine,Luxury,750ml,Wholesale,10140,5850,true,true,Wanaka — biodynamic vines on the shore of Lake Wanaka.,,,false,
+BR-W-245,Te Mata Coleraine,Wine,Luxury,750ml,Wholesale,12350,7125,true,true,"Hawke's Bay — NZ's oldest winery, Coleraine is its flagship.",,,false,
+BR-W-246,Deutz Marlborough Cuvée,Wine,Premium,750ml,Wholesale,4160,2400,true,true,Marlborough — méthode traditionnelle with Champagne house Deutz.,,,false,
+BR-W-247,No.1 Family Estate Cuvée,Wine,Luxury,750ml,Wholesale,5850,3375,true,true,"Marlborough — founded by a Champenois, méthode traditionnelle only.",,,false,
+BR-W-248,"Wine, half bottle (375ml)",Wine,Core,375ml,Wholesale,2080,1200,true,false,,,,false,
+BR-W-249,"Wine, single-serve piccolo",Wine,Essentials,each,Wholesale,2340,1350,true,false,,,,false,
+BR-BC-250,Steinlager Classic,Beer & Cider,Essentials,6-pack,Wholesale,3640,2100,true,true,"Auckland — brewed since 1958, NZ's export lager.",,,false,
+BR-BC-251,Tui or Speight's,Beer & Cider,Essentials,6-pack,Wholesale,3250,1875,true,false,,,,false,
+BR-BC-252,Garage Project mixed,Beer & Cider,Premium,6-pack,Wholesale,3380,1950,true,true,"Wellington — Aro Valley brewery, relentlessly experimental.",,,false,
+BR-BC-253,Panhead Supercharger APA,Beer & Cider,Premium,6-pack,Wholesale,3120,1800,true,true,"Upper Hutt — hot-rod branding, serious hop credentials.",,,false,
+BR-BC-254,Emerson's Pilsner,Beer & Cider,Premium,6-pack,Wholesale,3120,1800,true,true,"Dunedin — Richard Emerson's Pilsner, a NZ craft cornerstone.",,,false,
+BR-BC-255,Sawmill Brewery selection,Beer & Cider,Premium,6-pack,Wholesale,2600,1500,true,true,"Matakana, Auckland — brewery and taproom north of the city.",,,false,
+BR-BC-256,Zeffer cider,Beer & Cider,Premium,6-pack,Wholesale,2340,1350,true,true,Hawke's Bay — cider from NZ apples.,,,false,
+BR-BC-257,Old Mout cider,Beer & Cider,Core,6-pack,Wholesale,1820,1050,true,false,,,,false,
+BR-BC-258,Non-alcoholic beer,Beer & Cider,Core,6-pack,Wholesale,2080,1200,true,false,,,,false,
+BR-SC-259,"Scapegrace gin, gift size",Spirits & Cocktails,Premium,700ml,Wholesale,3640,2100,true,true,Central Otago — distilled with water from the Southern Alps.,,,false,
+BR-SC-260,Scapegrace Gold gin,Spirits & Cocktails,Luxury,700ml,Wholesale,11960,6900,true,true,Central Otago — distilled with water from the Southern Alps.,,,false,
+BR-SC-261,Broken Heart gin,Spirits & Cocktails,Luxury,700ml,Wholesale,10140,5850,true,true,"Central Otago — small-batch gin, Bavarian-trained distillers.",,,false,
+BR-SC-262,Reid + Reid gin,Spirits & Cocktails,Luxury,700ml,Wholesale,9750,5625,true,true,Martinborough — brothers distilling with NZ botanicals.,,,false,
+BR-SC-263,42 Below vodka,Spirits & Cocktails,Core,700ml,Wholesale,6240,3600,true,true,"Wellington — NZ wheat vodka, named for the latitude.",,,false,
+BR-SC-264,"Cardrona single malt, tasting size",Spirits & Cocktails,Luxury,each,Wholesale,8450,4875,true,true,"Cardrona Valley, Wanaka — single malt at 3,300ft.",,,false,
+BR-SC-265,RTD mixed pack,Spirits & Cocktails,Essentials,700ml,Wholesale,2080,1200,true,false,,,,false,
+BR-SC-266,NZ cocktail kit (gin + mixers + garnish),Spirits & Cocktails,Premium,700ml,Wholesale,7540,4350,true,false,,,,false,
+BR-RME-267,Fresh lasagne,Ready Meals & Easy Dinners,Core,each,Wholesale,2340,1350,false,false,,,,false,
+BR-RME-268,"Wood-fired pizza, frozen",Ready Meals & Easy Dinners,Essentials,each,Wholesale,1235,712,false,false,,,,false,
+BR-RME-269,Gourmet mince & cheese pie,Ready Meals & Easy Dinners,Essentials,each,Wholesale,975,562,false,false,,,,false,
+BR-RME-270,"Fresh curry kit, serves 2",Ready Meals & Easy Dinners,Core,each,Wholesale,2470,1425,false,false,,,,false,
+BR-RME-271,Fresh soup,Ready Meals & Easy Dinners,Core,each,Wholesale,1235,712,false,false,,,,false,
+BR-RME-272,Chef-prepared dinner for two,Ready Meals & Easy Dinners,Luxury,each,Artisan Direct,18850,12325,false,false,,,,false,
+BR-RME-273,"Grazing platter, ready-assembled",Ready Meals & Easy Dinners,Luxury,each,Artisan Direct,16250,10625,false,false,,,,false,
+BR-KF-274,Juice boxes,Kids & Family,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-KF-275,Yoghurt pouches,Kids & Family,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-KF-276,"Snack bars, muesli",Kids & Family,Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-KF-277,Marshmallows (campfire / firepit),Kids & Family,Essentials,pack,Wholesale,585,338,false,false,,,,true,6.0
+BR-KF-278,Hot chocolate sachets,Kids & Family,Essentials,pack,Wholesale,845,488,false,false,,,,true,6.0
+BR-KF-279,"Sandwich fillings pack (ham, cheese, spread)",Kids & Family,Essentials,pack,Wholesale,1820,1050,false,false,,,,true,6.0
+BR-DGD-280,Gluten-free bread loaf,"Dietary — GF, DF, Plant-Based",Core,pack,Wholesale,1105,638,false,false,,,,true,6.0
+BR-DGD-281,Gluten-free pasta,"Dietary — GF, DF, Plant-Based",Core,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-DGD-282,Dairy-free milk (oat or almond),"Dietary — GF, DF, Plant-Based",Core,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-DGD-283,Vegan cheese,"Dietary — GF, DF, Plant-Based",Core,pack,Wholesale,1105,638,false,false,,,,true,6.0
+BR-DGD-284,Plant-based sausages,"Dietary — GF, DF, Plant-Based",Core,pack,Wholesale,1235,712,false,false,,,,true,6.0
+BR-DGD-285,Plant-based mince,"Dietary — GF, DF, Plant-Based",Core,pack,Wholesale,1365,788,false,false,,,,true,6.0
+BR-DGD-286,Gluten-free crackers,"Dietary — GF, DF, Plant-Based",Essentials,pack,Wholesale,715,412,false,false,,,,true,6.0
+BR-GEE-287,Seasonal cut flowers,Guest Experience Extras (Non-Food),Premium,each,Artisan Direct,4550,2975,false,false,,,,true,6.0
+BR-GEE-288,NZ native foliage arrangement,Guest Experience Extras (Non-Food),Luxury,each,Artisan Direct,7150,4675,false,false,,,,true,6.0
+BR-GEE-289,NZ-made soy candle,Guest Experience Extras (Non-Food),Premium,each,Artisan Direct,3640,2380,false,false,,,,true,6.0
+BR-GEE-290,Firewood bundle,Guest Experience Extras (Non-Food),Essentials,each,Wholesale,2340,1350,false,false,,,,true,6.0
+BR-GEE-291,"BBQ gas bottle, 9kg swap",Guest Experience Extras (Non-Food),Essentials,each,Wholesale,5460,3150,false,false,,,,true,6.0
+BR-GEE-292,"Ice, bagged",Guest Experience Extras (Non-Food),Essentials,each,Wholesale,845,488,false,false,,,,true,6.0
+BR-GEE-293,Sunscreen SPF50+,Guest Experience Extras (Non-Food),Essentials,each,Wholesale,2340,1350,false,false,,,,true,6.0
+BR-GEE-294,Insect repellent,Guest Experience Extras (Non-Food),Essentials,each,Wholesale,1560,900,false,false,,,,true,6.0
+BR-GEE-295,Board game or puzzle,Guest Experience Extras (Non-Food),Core,each,Wholesale,4160,2400,false,false,,,,true,6.0
+BR-GEE-296,Manuka honey gift pack,Guest Experience Extras (Non-Food),Luxury,each,Artisan Direct,11440,7480,false,true,"Harvested from NZ mānuka, UMF-graded for potency.",,,true,6.0
+BR-GEE-297,NZ pantry souvenir box,Guest Experience Extras (Non-Food),Luxury,each,Artisan Direct,12350,8075,false,false,,,,true,6.0
+BR-GEE-298,Handwritten welcome card,Guest Experience Extras (Non-Food),Essentials,each,Wholesale,0,0,false,false,,,,true,6.0

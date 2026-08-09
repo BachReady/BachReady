@@ -131,7 +131,8 @@ export default async function PackingDashboardPage() {
                       className="rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
                     >
                       <p className="mb-2 text-sm font-medium">
-                        {line.quantity}&times; {line.packages?.name}{" "}
+                        {line.quantity}&times;{" "}
+                        {line.packages?.name ?? "Item unavailable"}{" "}
                         <span className="font-normal text-neutral-500">
                           (package contents)
                         </span>
@@ -150,7 +151,7 @@ export default async function PackingDashboardPage() {
                             >
                               <span className="text-sm">
                                 {item.quantity}&times;{" "}
-                                {item.catalogue_items?.name}
+                                {item.catalogue_items?.name ?? "Item unavailable"}
                               </span>
                               <form
                                 action={toggleOrderLinePackageItemPacked.bind(
@@ -181,7 +182,8 @@ export default async function PackingDashboardPage() {
                       className="flex items-center justify-between rounded border border-neutral-100 bg-neutral-50 px-3 py-2"
                     >
                       <span className="text-sm">
-                        {line.quantity}&times; {line.catalogue_items?.name}
+                        {line.quantity}&times;{" "}
+                        {line.catalogue_items?.name ?? "Item unavailable"}
                       </span>
                       <form
                         action={toggleOrderLinePacked.bind(

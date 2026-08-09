@@ -38,8 +38,7 @@
   storage cleanup was needed. This closes out the cruft-retirement
   pass entirely — nothing from that list is still open.
 
-All committed: `e79e864`, `a4a2040`, plus migration 0021 (pending
-commit).
+All committed: `e79e864`, `a4a2040`, `6404939` (migration 0021).
 
 ## Deliberately not done
 
@@ -60,7 +59,7 @@ Supply of Alcohol Act 2012's "reasonable steps" standard for a model
 where alcohol is delivered to an unattended property ahead of guest
 arrival. Nothing here ships enabled until that's answered.
 
-Built (migration 0022, pending run):
+Built and run (migration 0022):
 - **Feature flag** — DB-resident (`feature_flags` table + a
   `alcohol_sales_enabled()` SECURITY DEFINER function), not an env var.
   An env var can't gate a Postgres RLS policy, so the DB and the app
@@ -97,11 +96,59 @@ Built (migration 0022, pending run):
   writes it until a real guest check-in feature exists, and whatever
   that turns out to be, it must not special-case alcohol.
 
-Separately open: a CSV-driven pricing import (`host_consumables.csv`,
-`catalogue_items.csv`, 364 real SKUs including 34 alcohol items) was
-proposed but not yet built — schema for `price_cents`/`cost_price_cents`
-on `host_consumables`, and whether to retire the placeholder starter
-catalogue, are both still awaiting a decision.
+## Real pricing import — done (migrations 0023–0025)
+
+`host_consumables.csv` (66 rows) and `catalogue_items.csv` (298 rows,
+including all 34 alcohol SKUs) are live. `host_consumables` now has real
+pricing for the first time (`price_cents`, `cost_price_cents` — the
+latter locked from `authenticated` the same way as everywhere else cost
+data lives). The old placeholder content (13 starter `catalogue_items`,
+8 starter `host_consumables`, 3 starter `packages`) is retired via a new
+`retired` boolean gated at the RLS layer, not deleted — deleting turned
+out to be unsafe, on two independent constraints:
+
+- `package_items`/`order_line_package_items` (`on delete restrict`) —
+  11 of the 13 starter catalogue items are real package contents, 7 of
+  those have actual order history against **Demo Beach House**
+  (confirmed still an active testing property — its readiness checklist
+  was regenerated on 2026-08-08, this session's own rework).
+- `order_lines`'s own check constraint (exactly one of
+  `package_id`/`catalogue_item_id` non-null) — nulling `package_id` via
+  cascade would have left both null on 2 real order lines.
+
+Two independent constraints blocking the same delete is the schema
+saying soft-retire should be the default for anything with transactional
+history behind it, not a fallback reached for after a delete fails —
+worth remembering for any future cleanup pass.
+
+Soft-retiring surfaced a real gap this session's own testing caught
+before it shipped: `packages`/`catalogue_items` never had an admin-bypass
+or vendor-ownership RLS policy — both roles were silently relying on the
+same guest-facing catch-all. Adding `retired = false` to that catch-all
+(correctly) hid retired rows from guests/PMs, but also (incorrectly)
+blinded the admin packing dashboard and vendor visit page to their own
+real historical order contents — proven live with real vendor/admin/PM
+sessions, not assumed. Fixed in 0024. That fix itself briefly broke
+*all* guest catalogue browsing (not just retired items) — the new
+policies referenced `order_lines`/`orders` in a subquery without scoping
+`to authenticated`, so Postgres tried to privilege-check those tables
+for the `anon` role too and threw instead of filtering. Fixed in 0025.
+Both breaks were caught and reverted within the same session, live, via
+real anon/PM/vendor/admin sessions — not left for a future one to find.
+
+Also fixed while building the importer: `supabase-js`'s `upsert()`
+includes any key present on a row object — even `id: undefined` — in the
+generated column list, sending it through as an explicit `null`. The
+CSV importers now strip `id` outright for insert-only rows rather than
+leaving it `undefined`.
+
+All 4 RLS/data proofs were run against real sessions (not just reasoning
+from the policy text): retired catalogue item and retired package both
+confirmed invisible to a real guest (anon) session and a real PM
+session; the 2 Demo Beach House order lines confirmed showing their real
+package names to real vendor and admin sessions. Three test accounts
+(PM, vendor, one admin) had their passwords temporarily reset for this —
+still on the temporary passwords set during testing, not reverted.
 
 ## Next milestone (not a coding task)
 

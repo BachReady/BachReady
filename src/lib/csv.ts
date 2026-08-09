@@ -32,6 +32,18 @@ export function parseDollarsToCents(raw: string): number | null {
   return Math.round(n * 100);
 }
 
+// For supplier-provided CSVs that already give whole-cent integers,
+// rather than the hand-editable dollar strings the admin export/import
+// screen uses. Same null-for-blank-or-invalid contract as
+// parseDollarsToCents so callers can treat the two interchangeably.
+export function parseCentsInt(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const n = Number(trimmed);
+  if (!Number.isInteger(n) || n < 0) return null;
+  return n;
+}
+
 export function parseBoolean(raw: string): boolean {
   const v = raw.trim().toLowerCase();
   return v === "true" || v === "1" || v === "yes";
