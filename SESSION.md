@@ -48,6 +48,61 @@ commit).
   have a packing dashboard; restock orders don't yet, hence the
   runbook.
 
+## Alcohol compliance flow — built but disabled
+
+Feature Area 5 (`BachReady_PM_Subscription_Platform_Spec_2.md`), per the
+Host Responsibility Policy (`BachReady_Host_Responsibility_Policy_1.md`,
+both at repo root — not `docs/` as first described). BachReady does not
+hold an off-licence yet, and **Policy §4.2 / Appendix D leave the core
+question open pending legal counsel**: whether the two-point declaration
+plus an access-controlled custody chain satisfies s59(3) of the Sale and
+Supply of Alcohol Act 2012's "reasonable steps" standard for a model
+where alcohol is delivered to an unattended property ahead of guest
+arrival. Nothing here ships enabled until that's answered.
+
+Built (migration 0022, pending run):
+- **Feature flag** — DB-resident (`feature_flags` table + a
+  `alcohol_sales_enabled()` SECURITY DEFINER function), not an env var.
+  An env var can't gate a Postgres RLS policy, so the DB and the app
+  could disagree about on/off; routing both through the same function
+  means flipping it later really is one change, not two to keep in sync.
+  Defaults off.
+- **Fixed the PM catalogue screen gap** from earlier this session — the
+  "PMs manage catalogue items" policy had no alcohol filter on its read
+  side at all. Both that policy and the guest-facing one now gate on the
+  same flag function.
+- **`orders.alcohol_declaration_1_at` / `alcohol_declaration_2_at`** —
+  replace the old unused `alcohol_consent_at` column (migration 0005,
+  confirmed never referenced anywhere) with the policy's actual
+  two-declaration model.
+- **Declaration One** (add-to-cart) — built and wired into the guest
+  order page, gated behind `contains_alcohol` + the RLS flag (so it's
+  literally unreachable while off, not just hidden). Persisted in the
+  browser cart for now, since no order exists yet at add-to-cart time.
+- **Declaration Two** (final payment) — deliberately not built. No
+  checkout step exists yet (Milestone 4/Stripe still open). Left as a
+  code comment at the disabled "Continue to payment" button in
+  `cart-summary.tsx` marking where it hooks in once that's built.
+- **Custody event log** (`alcohol_order_custody_events`) and **incident
+  reports** (`alcohol_incident_reports`) — schema and RLS built matching
+  Policy §4.1/Appendix B and §7/Appendix C exactly. Vendor-portal UI to
+  actually record events isn't built — there's no way to create a real
+  alcohol order yet (same Milestone 4 dependency), so wiring UI to an
+  unreachable flow would be untestable and likely to rot silently.
+- **Guest check-in access code** — policy requires this run through "the
+  existing booking check-in flow, not a separate alcohol-specific
+  mechanism." That flow doesn't exist yet at all (checked — only
+  PM/vendor-facing access-info reveal exists today). Nothing built here;
+  `guest_checked_in` is in the custody event type list but nothing
+  writes it until a real guest check-in feature exists, and whatever
+  that turns out to be, it must not special-case alcohol.
+
+Separately open: a CSV-driven pricing import (`host_consumables.csv`,
+`catalogue_items.csv`, 364 real SKUs including 34 alcohol items) was
+proposed but not yet built — schema for `price_cents`/`cost_price_cents`
+on `host_consumables`, and whether to retire the placeholder starter
+catalogue, are both still awaiting a decision.
+
 ## Next milestone (not a coding task)
 
 Real vendor pilot for the consumables + readiness pipeline. Until the

@@ -69,6 +69,13 @@ export function CartSummary({ token }: { token: string }) {
             </span>
           </div>
 
+          {/* Host Responsibility Policy §3, Declaration Two: once real
+              checkout exists (Milestone 4), an order containing an
+              alcohol item must show the Appendix A Declaration Two
+              wording here, immediately before payment, and persist its
+              timestamp to orders.alcohol_declaration_2_at alongside
+              alcohol_declaration_1_at from the cart. Not built now —
+              there's no payment step yet to attach it to. */}
           <button
             disabled
             title="Payments are coming in a future update"

@@ -21,10 +21,58 @@ type CatalogueItem = {
   category: string;
   is_local_nz: boolean;
   origin_story: string | null;
+  contains_alcohol: boolean;
 };
 
 function formatPrice(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
+}
+
+// Host Responsibility Policy, Appendix A — exact wording, not to be
+// paraphrased without updating the policy document first.
+function AlcoholDeclarationModal({
+  onConfirm,
+  onCancel,
+}: {
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-sm rounded bg-white p-5">
+        <p className="text-sm">
+          This item contains alcohol. By adding it to your order, you
+          confirm you are 18 years of age or over.
+        </p>
+        <label className="mt-4 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={(e) => setChecked(e.target.checked)}
+            className="mt-0.5"
+          />
+          I confirm I am 18 years of age or over.
+        </label>
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            onClick={onCancel}
+            className="rounded px-3 py-1.5 text-sm text-neutral-500"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={!checked}
+            className="rounded bg-neutral-900 px-3 py-1.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-neutral-300"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function OrderTabs({
@@ -36,7 +84,23 @@ export function OrderTabs({
 }) {
   const [tab, setTab] = useState<"packages" | "aisles">("packages");
   const [search, setSearch] = useState("");
-  const { add } = useCart();
+  const [pendingAlcoholItem, setPendingAlcoholItem] =
+    useState<CatalogueItem | null>(null);
+  const { add, alcoholAgeDeclaredAt, declareAlcoholAge } = useCart();
+
+  function addCatalogueItem(item: CatalogueItem) {
+    if (item.contains_alcohol && !alcoholAgeDeclaredAt) {
+      setPendingAlcoholItem(item);
+      return;
+    }
+    add({
+      type: "catalogue_item",
+      id: item.id,
+      name: item.name,
+      unitPriceCents: item.price_cents,
+      containsAlcohol: item.contains_alcohol,
+    });
+  }
 
   const filteredItems = items.filter(
     (i) =>
@@ -166,14 +230,7 @@ export function OrderTabs({
                     {formatPrice(item.price_cents)}
                   </span>
                   <button
-                    onClick={() =>
-                      add({
-                        type: "catalogue_item",
-                        id: item.id,
-                        name: item.name,
-                        unitPriceCents: item.price_cents,
-                      })
-                    }
+                    onClick={() => addCatalogueItem(item)}
                     className="rounded bg-neutral-900 px-3 py-1 text-xs font-medium text-white"
                   >
                     Add
@@ -188,6 +245,23 @@ export function OrderTabs({
             )}
           </ul>
         </div>
+      )}
+
+      {pendingAlcoholItem && (
+        <AlcoholDeclarationModal
+          onCancel={() => setPendingAlcoholItem(null)}
+          onConfirm={() => {
+            declareAlcoholAge();
+            add({
+              type: "catalogue_item",
+              id: pendingAlcoholItem.id,
+              name: pendingAlcoholItem.name,
+              unitPriceCents: pendingAlcoholItem.price_cents,
+              containsAlcohol: true,
+            });
+            setPendingAlcoholItem(null);
+          }}
+        />
       )}
     </div>
   );
