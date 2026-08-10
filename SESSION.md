@@ -226,6 +226,44 @@ authenticated user whose `accounts` row was removed: `/dashboard`,
 `/admin`, and `/` all now resolve cleanly to `/login` with no loop.
 Confirmed no regression for real accounts afterward.
 
+## Client-type signup (simple version — no owner/payer separation)
+
+Scaled down from the full three-party PM/agent/owner model discussed
+earlier (that's still on hold, pending a strategy decision) to just:
+capture client type at signup, same permissions, same schema. Signup now
+has a type selector ("I am the owner and self-manage" → `role='owner'`,
+"Property Manager" → `role='pm'`) plus a display-name field, both passed
+through `handle_new_user()`'s existing metadata path (migration 0027 —
+adds `accounts.display_name`, updates the trigger to read it). Placeholder
+T&Cs text shown per type (`src/app/login/signup-fields.tsx`), flagged
+inline for real copy to be supplied. Dashboard title becomes "{name}'s
+BachReady Dashboard" (owner) or "{name} Management Dashboard" (pm) —
+falls back to the plain "Dashboard" title for every account that predates
+`display_name` (all of today's real accounts), so this is additive, not
+a breaking change.
+
+**`role='owner'` parity verified live, not assumed**: signed up a real
+owner account (via the admin API with the identical metadata shape the
+real form sends — the actual UI form hit this project's email
+rate-limit mid-test, unrelated to the code), confirmed the trigger set
+`role`/`display_name` correctly, then exercised real operations as that
+account — property creation, dashboard rendering, catalogue access —
+identically to a real `pm` account.
+
+**That verification caught a real, severe, pre-existing bug unrelated to
+owner/pm entirely**: both the PM catalogue screen (`(app)/catalogue/page.tsx`)
+and the **guest ordering page** (`order/[token]/page.tsx`) used
+`select("*")` against `catalogue_items`. That table has had
+`cost_price_cents` revoked from `anon`/`authenticated` since migration
+0009 — requesting it via `"*"` throws a permission error instead of
+omitting it, which silently emptied both pages of all 298 real catalogue
+items. This means **guests could not actually browse the real catalogue
+at all** before this fix, on `main`, independent of anything else this
+session touched — same class of bug as the `host_consumables` gap found
+earlier, just never triggered because prior testing always used explicit
+column lists. Fixed by selecting an explicit column list on both pages;
+verified live afterward that both show real items again.
+
 ## Next milestone (not a coding task)
 
 Real vendor pilot for the consumables + readiness pipeline. Until the
