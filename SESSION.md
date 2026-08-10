@@ -1,5 +1,39 @@
 # Session handoff
 
+## End of day — 2026-08-10
+
+Working tree clean, everything committed, HEAD at `17e3792`. All
+migrations through **0027** are live and verified. Nothing uncommitted,
+nothing mid-flight.
+
+**Closed today**: cruft retirement (incl. Spa Chemical Level, migration
+0021), the alcohol compliance flow built-but-disabled (0022), real
+supplier pricing import + soft-retire of placeholder catalogue content
+(0023–0025 — closes build-order item 6), the PM dashboard rebuild with
+real per-property data (0026 — closes build-order item 4), the orphaned-
+session auth fix, and client-type signup (`role='owner'`/`'pm'`, 0027).
+Also swept the whole codebase for the `select("*")`-on-a-locked-column
+bug class the dashboard work surfaced: two real violations found and
+fixed (PM catalogue screen, guest ordering page — guests could not
+browse the real catalogue at all before this), zero others found on
+re-sweep, standing rule documented at the top of this file so it doesn't
+get reintroduced.
+
+**Next up**:
+- **Build-order item 5 (Stripe/Milestone 4)** — the next real open item
+  on the spec's build order, bigger scope than anything done today.
+- **Signup email-confirmation path** — deliberately left for you to test
+  yourself once this project's email rate limit resets; everything else
+  about signup (trigger, role/display_name, RLS parity) is verified live
+  via the admin API already.
+- **Client-type/owner-payer full model** — still on hold pending your
+  own strategy decision; today only built the scaled-down version
+  (cosmetic labelling, no owner/payer separation).
+- **Real vendor pilot** (not a coding task) — still the eventual
+  milestone for the consumables + readiness pipeline; restock orders
+  still need hand-progressing via `restock-order-runbook.md` until the
+  depot dashboard exists.
+
 ## Standing rule: never `select("*")` on a column-locked table
 
 Postgres throws a permission error the moment a query touches a column a
