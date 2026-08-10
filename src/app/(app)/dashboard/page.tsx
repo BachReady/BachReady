@@ -1,133 +1,240 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
-type Readiness = "ready" | "partial" | "not_started";
-
-type PropertyRow = {
+type Property = {
   id: string;
   name: string;
   suburb: string | null;
   region: string | null;
-  checklist_templates: { label: string }[];
 };
 
-const STATUS_LABEL: Record<Readiness, string> = {
-  ready: "Ready",
-  partial: "Needs setup",
-  not_started: "Not started",
+type NextBooking = {
+  id: string;
+  guest_name: string;
+  arrival_at: string;
+  departure_at: string;
 };
 
-const STATUS_STYLE: Record<Readiness, string> = {
-  ready: "bg-green-100 text-green-800",
-  partial: "bg-amber-100 text-amber-800",
-  not_started: "bg-neutral-200 text-neutral-600",
+type Visit = {
+  id: string;
+  status: "pending" | "completed";
+  scheduled_for: string;
 };
 
-type SearchParams = Promise<{ status?: string }>;
+type TaskRunRow = {
+  done: boolean;
+  checklist_templates: { label: string } | null;
+};
 
-export default async function DashboardPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const { status } = await searchParams;
+type RestockOrderRow = {
+  restock_order_lines: {
+    quantity: number;
+    host_consumables: { price_cents: number | null } | null;
+  }[];
+};
+
+type PropertyCard = {
+  property: Property;
+  nextBooking: NextBooking | null;
+  visit: Visit | null;
+  readinessDone: number;
+  readinessTotal: number;
+  photosAwaitingReview: number;
+  spendCentsThisMonth: number;
+};
+
+function formatPrice(cents: number) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
+
+function visitStatusLabel(nextBooking: NextBooking | null, visit: Visit | null) {
+  if (!nextBooking) return "No upcoming booking";
+  if (!visit) return "Visit not scheduled yet";
+  return visit.status === "completed" ? "Cleared as BachReady" : "Visit pending";
+}
+
+function visitStatusStyle(nextBooking: NextBooking | null, visit: Visit | null) {
+  if (!nextBooking || !visit) return "bg-neutral-200 text-neutral-600";
+  return visit.status === "completed"
+    ? "bg-green-100 text-green-800"
+    : "bg-amber-100 text-amber-800";
+}
+
+export default async function DashboardPage() {
   const supabase = await createClient();
 
-  const { data } = await supabase
+  const { data: propertiesData } = await supabase
     .from("properties")
-    .select("id, name, suburb, region, checklist_templates(label)")
+    .select("id, name, suburb, region")
     .order("created_at", { ascending: false });
 
-  const properties = (data ?? []) as unknown as PropertyRow[];
+  const properties = (propertiesData ?? []) as Property[];
 
-  const rows = properties.map((p) => {
-    const labels = p.checklist_templates.map((c) => c.label);
-    const hasCleaning = labels.includes("cleaning");
-    const hasInspection = labels.includes("inspection");
-    const score = (hasCleaning ? 50 : 0) + (hasInspection ? 50 : 0);
-    const readiness: Readiness =
-      score === 100 ? "ready" : score === 0 ? "not_started" : "partial";
-    return { ...p, hasCleaning, hasInspection, score, readiness };
-  });
+  const today = new Date().toISOString().slice(0, 10);
+  const startOfMonth = new Date();
+  startOfMonth.setDate(1);
+  startOfMonth.setHours(0, 0, 0, 0);
+  const startOfMonthIso = startOfMonth.toISOString();
 
-  const filtered = status ? rows.filter((r) => r.readiness === status) : rows;
-  const portfolioScore = rows.length
-    ? Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length)
-    : 0;
+  const cards: PropertyCard[] = await Promise.all(
+    properties.map(async (property) => {
+      const [{ data: bookingRows }, { data: photoRows }, { data: restockRows }] =
+        await Promise.all([
+          supabase
+            .from("bookings")
+            .select("id, guest_name, arrival_at, departure_at")
+            .eq("property_id", property.id)
+            .gte("arrival_at", today)
+            .order("arrival_at", { ascending: true })
+            .limit(1),
+          // Photos awaiting review — scoped to this property but across all
+          // its bookings, not just the next one, matching the /reviews
+          // page's "photo_status = uploaded" definition of "awaiting review".
+          supabase
+            .from("task_runs")
+            .select("id, bookings!inner(property_id)")
+            .eq("photo_status", "uploaded")
+            .eq("bookings.property_id", property.id),
+          // Consumables spend uses host_consumables.price_cents (what the
+          // host is billed), never cost_price_cents (what BachReady pays) —
+          // that column is revoked from the authenticated role entirely
+          // (migration 0009/0023), so requesting it here would error, not
+          // silently leak. host_consumables/restock_orders never got a
+          // `retired` concept (unlike catalogue_items/packages), so there's
+          // nothing to filter out here — every restock line is real spend.
+          supabase
+            .from("restock_orders")
+            .select(
+              "id, restock_order_lines(quantity, host_consumables(price_cents))",
+            )
+            .eq("property_id", property.id)
+            .gte("created_at", startOfMonthIso),
+        ]);
 
-  const filters: { key: string; label: string }[] = [
-    { key: "all", label: "All" },
-    { key: "ready", label: STATUS_LABEL.ready },
-    { key: "partial", label: STATUS_LABEL.partial },
-    { key: "not_started", label: STATUS_LABEL.not_started },
-  ];
+      const nextBooking = ((bookingRows ?? [])[0] as NextBooking | undefined) ?? null;
+
+      let visit: Visit | null = null;
+      let readinessDone = 0;
+      let readinessTotal = 0;
+
+      if (nextBooking) {
+        const [{ data: visitRows }, { data: taskRunRows }] = await Promise.all([
+          supabase
+            .from("visits")
+            .select("id, status, scheduled_for")
+            .eq("booking_id", nextBooking.id)
+            .order("created_at", { ascending: false })
+            .limit(1),
+          supabase
+            .from("task_runs")
+            .select("done, checklist_templates(label)")
+            .eq("booking_id", nextBooking.id),
+        ]);
+
+        visit = ((visitRows ?? [])[0] as Visit | undefined) ?? null;
+
+        // Readiness is computed directly from task_runs, not from
+        // visits.cleared_bachready — that flag is set unconditionally to
+        // true on visit completion whenever readiness was required, with no
+        // check that every readiness item actually finished, so it can't be
+        // trusted as the readiness signal on its own.
+        const readinessTasks = ((taskRunRows ?? []) as unknown as TaskRunRow[]).filter(
+          (t) => t.checklist_templates?.label === "readiness",
+        );
+        readinessTotal = readinessTasks.length;
+        readinessDone = readinessTasks.filter((t) => t.done).length;
+      }
+
+      const photosAwaitingReview = (photoRows ?? []).length;
+
+      const spendCentsThisMonth = ((restockRows ?? []) as unknown as RestockOrderRow[]).reduce(
+        (sum, order) =>
+          sum +
+          order.restock_order_lines.reduce(
+            (lineSum, line) =>
+              lineSum + line.quantity * (line.host_consumables?.price_cents ?? 0),
+            0,
+          ),
+        0,
+      );
+
+      return {
+        property,
+        nextBooking,
+        visit,
+        readinessDone,
+        readinessTotal,
+        photosAwaitingReview,
+        spendCentsThisMonth,
+      };
+    }),
+  );
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold">Portfolio readiness</h1>
+        <h1 className="text-xl font-semibold">Dashboard</h1>
         <p className="text-sm text-neutral-500">
-          Checklist setup completeness per property. This will switch to live
-          visit completion once vendor check-ins are wired up in a later
-          milestone.
+          Is your property BachReady for the next guest — and what has it cost
+          you this month?
         </p>
       </div>
 
-      <div className="rounded border border-neutral-200 bg-white p-4">
-        <span className="text-3xl font-semibold">{portfolioScore}%</span>
-        <span className="ml-2 text-sm text-neutral-500">
-          average setup readiness across {rows.length}{" "}
-          {rows.length === 1 ? "property" : "properties"}
-        </span>
-      </div>
-
-      <div className="flex gap-2 text-sm">
-        {filters.map((f) => (
-          <Link
-            key={f.key}
-            href={f.key === "all" ? "/dashboard" : `/dashboard?status=${f.key}`}
-            className={`rounded px-3 py-1 ${
-              (status ?? "all") === f.key
-                ? "bg-neutral-900 text-white"
-                : "bg-neutral-100 text-neutral-600"
-            }`}
-          >
-            {f.label}
-          </Link>
-        ))}
-      </div>
-
-      <ul className="flex flex-col gap-2">
-        {filtered.map((p) => (
-          <li key={p.id}>
+      <ul className="flex flex-col gap-3">
+        {cards.map((card) => (
+          <li key={card.property.id}>
             <Link
-              href={`/properties/${p.id}`}
-              className="flex items-center justify-between rounded border border-neutral-200 bg-white p-4 hover:border-neutral-400"
+              href={`/properties/${card.property.id}`}
+              className="block rounded border border-neutral-200 bg-white p-4 hover:border-neutral-400"
             >
-              <div>
-                <p className="font-medium">{p.name}</p>
-                <p className="text-sm text-neutral-500">
-                  {[p.suburb, p.region].filter(Boolean).join(", ") ||
-                    "No location set"}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-neutral-500">{p.score}%</span>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="font-medium">{card.property.name}</p>
+                  <p className="text-sm text-neutral-500">
+                    {[card.property.suburb, card.property.region]
+                      .filter(Boolean)
+                      .join(", ") || "No location set"}
+                  </p>
+                </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium ${STATUS_STYLE[p.readiness]}`}
+                  className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${visitStatusStyle(card.nextBooking, card.visit)}`}
                 >
-                  {STATUS_LABEL[p.readiness]}
+                  {visitStatusLabel(card.nextBooking, card.visit)}
                 </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                <div>
+                  <p className="text-neutral-500">Next arrival</p>
+                  <p className="font-medium">
+                    {card.nextBooking
+                      ? `${card.nextBooking.guest_name} · ${card.nextBooking.arrival_at}`
+                      : "None scheduled"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-neutral-500">Readiness</p>
+                  <p className="font-medium">
+                    {card.nextBooking
+                      ? `${card.readinessDone}/${card.readinessTotal} done`
+                      : "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-neutral-500">Photos awaiting review</p>
+                  <p className="font-medium">{card.photosAwaitingReview}</p>
+                </div>
+                <div>
+                  <p className="text-neutral-500">Consumables spend this month</p>
+                  <p className="font-medium">
+                    {formatPrice(card.spendCentsThisMonth)}
+                  </p>
+                </div>
               </div>
             </Link>
           </li>
         ))}
-        {filtered.length === 0 && rows.length > 0 && (
-          <p className="text-sm text-neutral-500">
-            No properties match this filter.
-          </p>
-        )}
-        {rows.length === 0 && (
+        {cards.length === 0 && (
           <p className="text-sm text-neutral-500">
             No properties yet.{" "}
             <Link href="/properties" className="underline">

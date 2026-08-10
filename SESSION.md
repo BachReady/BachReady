@@ -154,6 +154,57 @@ file) — the temporary testing passwords are confirmed dead (`invalid_
 credentials` on login attempt), verified live alongside confirming the
 new passwords work.
 
+## Build-order item 6 (catalogue content overhaul) — done
+
+`bachready-rework-spec.md` §11 item 6 called this a content task, not a
+coding task: replace the generic starter catalogue with real, named NZ
+producers, `origin_story` as the main event, real pricing. The real
+pricing import above *is* that item — 298 named catalogue SKUs (34
+alcohol, correctly gated behind the disabled flag) and 66 named host
+consumables, both with real `origin_story`/`is_local_nz`/pricing data,
+replacing the 13+8 generic starter placeholders. No longer outstanding.
+
+## Build-order item 4 (host/PM home view) — done
+
+`src/app/(app)/dashboard/page.tsx` fully rewritten — the stale version
+(portfolio setup-completeness score, broken since migration 0018 removed
+the `inspection` label it depended on) is gone. Per property: next
+arrival, visit status, readiness state, photos awaiting review,
+consumables spend this month in real dollars, per the spec's framing
+("Is my property BachReady for the next guest — and what has it cost me
+this month?").
+
+Two things done deliberately, not just conveniently:
+- Readiness is computed directly from `task_runs` joined to
+  `checklist_templates` filtered to `label = 'readiness'`, never from
+  `visits.cleared_bachready` — that flag is set unconditionally true on
+  visit completion whenever readiness was required, with no check that
+  every readiness item actually finished.
+- Consumables spend uses `host_consumables.price_cents` (what the host
+  is billed), never `cost_price_cents` (what BachReady pays) — proven
+  live, not assumed: a real PM session was tested against the exact
+  join shape requesting `cost_price_cents` and got a permission error,
+  not a silent leak.
+
+Building this surfaced one more real schema gap, same pattern as the
+packages/catalogue_items one above: `host_consumables` has only ever had
+row-level policies for `vendor` and `admin` (migration 0007) — no PM
+policy has ever existed. Migration 0023's column grant to `authenticated`
+was necessary but not sufficient; RLS was blocking the row before the
+column grant even mattered. Caught live (a real PM session's join
+returned the restock line but `host_consumables: null`), fixed in
+migration 0026 (mirrors "Vendors can view host consumables" exactly,
+for the `pm`/`owner` roles — `host_consumables` is a global catalog like
+`catalogue_items`, nothing row-specific to restrict on). Verified live
+end-to-end afterward with a real throwaway restock order: the dashboard
+correctly showed $7.80 for 10 units at $0.78, then $0.00 again once the
+test data was removed. `retired` catalogue items/packages don't affect
+this figure at all — `host_consumables`/`restock_orders` never got a
+`retired` concept, so there's nothing to filter there.
+
+Build order item 4 is closed. Item 5 (Stripe/Milestone 4) is the next
+open item on the spec's build order — bigger scope than anything above.
+
 ## Next milestone (not a coding task)
 
 Real vendor pilot for the consumables + readiness pipeline. Until the
