@@ -205,6 +205,27 @@ this figure at all — `host_consumables`/`restock_orders` never got a
 Build order item 4 is closed. Item 5 (Stripe/Milestone 4) is the next
 open item on the spec's build order — bigger scope than anything above.
 
+## Auth: orphaned-session fix
+
+`(app)/layout.tsx` had no handling for an authenticated user with no
+matching `accounts` row — it fell through and rendered the full PM
+dashboard rather than failing closed, unlike the admin/vendor layouts.
+Not exploitable (RLS blocks the data regardless), but a real silent
+failure mode, requested as an isolated fix ahead of any client-type/
+owner-entity design work (that's on hold, pending a strategy decision).
+
+Fixing it live surfaced a second, connected bug: redirecting to `/login`
+while the session is still authenticated bounces straight back via
+`proxy.ts`'s "authenticated users get sent away from `/login`" rule —
+landing back on `/`, which had the identical missing-account gap. Both
+`(app)/layout.tsx` and `src/app/page.tsx` now actually terminate the
+orphaned session (`supabase.auth.signOut()` + `redirect`, not the shared
+`signOut()` action — that calls `revalidatePath()`, which Next.js
+doesn't allow during a render pass). Verified end-to-end with a real
+authenticated user whose `accounts` row was removed: `/dashboard`,
+`/admin`, and `/` all now resolve cleanly to `/login` with no loop.
+Confirmed no regression for real accounts afterward.
+
 ## Next milestone (not a coding task)
 
 Real vendor pilot for the consumables + readiness pipeline. Until the
