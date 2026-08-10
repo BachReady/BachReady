@@ -147,8 +147,12 @@ from the policy text): retired catalogue item and retired package both
 confirmed invisible to a real guest (anon) session and a real PM
 session; the 2 Demo Beach House order lines confirmed showing their real
 package names to real vendor and admin sessions. Three test accounts
-(PM, vendor, one admin) had their passwords temporarily reset for this —
-still on the temporary passwords set during testing, not reverted.
+(PM, vendor, one admin — `ashleypaulnz@gmail.com`) had their passwords
+temporarily reset for this testing, then **rotated to fresh permanent
+passwords afterward** (saved to the password manager, not left in this
+file) — the temporary testing passwords are confirmed dead (`invalid_
+credentials` on login attempt), verified live alongside confirming the
+new passwords work.
 
 ## Next milestone (not a coding task)
 
