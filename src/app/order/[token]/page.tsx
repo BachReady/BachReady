@@ -18,7 +18,14 @@ export default async function GuestOrderPage({
   const supabase = await createClient();
   const [{ data: packages }, { data: items }] = await Promise.all([
     supabase.from("packages").select("*").order("name"),
-    supabase.from("catalogue_items").select("*").order("category, name"),
+    // Explicit column list, not "*" — catalogue_items.cost_price_cents is
+    // revoked from anon/authenticated entirely (migration 0009), and
+    // requesting it via "*" throws a permission error rather than
+    // silently omitting it, which would empty this whole page.
+    supabase
+      .from("catalogue_items")
+      .select("id, name, unit, price_cents, category, is_local_nz, origin_story, contains_alcohol")
+      .order("category, name"),
   ]);
 
   return (

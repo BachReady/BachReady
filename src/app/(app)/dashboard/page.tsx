@@ -60,8 +60,30 @@ function visitStatusStyle(nextBooking: NextBooking | null, visit: Visit | null) 
     : "bg-amber-100 text-amber-800";
 }
 
+// Cosmetic only — same permissions, same data, same everything else for
+// 'owner' and 'pm'. Falls back to the generic title for accounts that
+// predate display_name (every account seeded before migration 0027).
+function dashboardTitle(role: string | undefined, displayName: string | null | undefined) {
+  if (!displayName) return "Dashboard";
+  return role === "owner"
+    ? `${displayName}'s BachReady Dashboard`
+    : `${displayName} Management Dashboard`;
+}
+
 export default async function DashboardPage() {
   const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const { data: account } = user
+    ? await supabase
+        .from("accounts")
+        .select("role, display_name")
+        .eq("id", user.id)
+        .single()
+    : { data: null };
 
   const { data: propertiesData } = await supabase
     .from("properties")
@@ -173,7 +195,9 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-semibold">Dashboard</h1>
+        <h1 className="text-xl font-semibold">
+          {dashboardTitle(account?.role, account?.display_name)}
+        </h1>
         <p className="text-sm text-neutral-500">
           Is your property BachReady for the next guest — and what has it cost
           you this month?

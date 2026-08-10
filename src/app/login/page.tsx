@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import { signIn, signUp } from "./actions";
+import { SignupFields } from "./signup-fields";
 
 type SearchParams = Promise<{
   mode?: string;
@@ -61,6 +62,7 @@ export default async function LoginPage({
         action={mode === "signin" ? signIn : signUp}
         className="flex flex-col gap-3"
       >
+        {mode === "signup" && <SignupFields />}
         <label className="flex flex-col gap-1 text-sm">
           Email
           <input
