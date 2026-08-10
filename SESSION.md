@@ -1,5 +1,46 @@
 # Session handoff
 
+## Standing rule: never `select("*")` on a column-locked table
+
+Postgres throws a permission error the moment a query touches a column a
+role has no grant on — it does not silently omit that column the way RLS
+silently omits rows. `select("*")` (or a bare `.select()` after an
+insert/update, which defaults to the same thing) expands to every
+column, so it hits this every time against a table with a locked column,
+for any session-scoped client (PM, vendor, admin's own session, guest
+anon key). It presents as "this page shows nothing" or "this page is
+completely empty," with no error surfaced anywhere obvious — it will not
+get traced back to the migration that locked the column down. Always
+use an explicit column list on these tables from a session client.
+`createAdminClient()` (service role) bypasses this entirely and is fine
+with `select("*")` regardless.
+
+Tables with a column-level lock today (grep `revoke select` across
+`supabase/migrations/*.sql` to re-check if this list is ever stale):
+- **`catalogue_items`** — `cost_price_cents` locked from `anon` and
+  `authenticated` (migration 0009).
+- **`host_consumables`** — `cost_price_cents`, `stocked`,
+  `quantity_on_hand`, `low_stock_threshold` locked from `authenticated`
+  (migration 0009) — note `authenticated` only, this table was never
+  anon-facing to begin with.
+- **`order_lines`** — `unit_cost_price_cents` locked from `anon` and
+  `authenticated` (migration 0009); write access is separately narrow
+  too — insert allows `order_id, package_id, catalogue_item_id,
+  quantity, unit_price_cents, packed`, update allows only `packed`.
+- **`feature_flags`** — `revoke all` from `anon`/`authenticated`
+  (migration 0022) — not reachable via `select("*")` since it has no
+  session-client grant at all; only readable through the
+  `alcohol_sales_enabled()` SECURITY DEFINER function.
+
+Full codebase sweep done 2026-08-10 (prompted by finding the guest
+ordering page and PM catalogue page both broken this way): those two
+were the only two `select("*")` violations found across the whole
+`src/` tree. Every other query against these tables already uses an
+explicit column list or the service-role client. Re-sweep with:
+`grep -rn 'from("catalogue_items")\|from("host_consumables")\|from("order_lines")' src/ -A1 | grep -B1 '\.select('`
+— then check any bare `.select()` args against the locked-column lists
+above.
+
 ## Done this session
 
 - **Cruft retirement**: deleted three pre-spec placeholder rows that
