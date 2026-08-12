@@ -113,12 +113,40 @@ export async function exportCatalogueItemsCsv() {
   if (!(await requireAdmin())) redirect("/login");
 
   const admin = createAdminClient();
-  const { data } = await admin
+  const { data: rawData } = await admin
     .from("catalogue_items")
     .select(
-      "id, sku, name, unit, price_cents, cost_price_cents, category, band, sourcing, contains_alcohol, is_local_nz, origin_story, season_start_month, season_end_month, stocked, quantity_on_hand, low_stock_threshold",
+      "id, sku, name, unit, price_cents, cost_price_cents, category, band, sourcing, contains_alcohol, is_local_nz, origin_story, claim, producers(name), season_start_month, season_end_month, stocked, quantity_on_hand, low_stock_threshold",
     )
     .order("category, name");
+
+  // producers is a to-one embed (producer_id is a plain FK column, one
+  // producer per item), same shape as the checklist_templates(label)
+  // embed on the dashboard — a single object, not an array. supabase-js's
+  // untyped inference still gives it as an array, so cast through unknown
+  // to the real runtime shape rather than indexing [0].
+  type ExportedCatalogueItem = {
+    id: string;
+    sku: string;
+    name: string;
+    unit: string;
+    price_cents: number;
+    cost_price_cents: number | null;
+    category: string;
+    band: string | null;
+    sourcing: string | null;
+    contains_alcohol: boolean;
+    is_local_nz: boolean;
+    origin_story: string | null;
+    claim: string | null;
+    producers: { name: string } | null;
+    season_start_month: number | null;
+    season_end_month: number | null;
+    stocked: boolean;
+    quantity_on_hand: number;
+    low_stock_threshold: number | null;
+  };
+  const data = (rawData ?? []) as unknown as ExportedCatalogueItem[];
 
   const columns = [
     "id",
@@ -133,6 +161,8 @@ export async function exportCatalogueItemsCsv() {
     "contains_alcohol",
     "is_local_nz",
     "origin_story",
+    "producer_name",
+    "claim",
     "season_start_month",
     "season_end_month",
     "stocked",
@@ -153,6 +183,11 @@ export async function exportCatalogueItemsCsv() {
     contains_alcohol: item.contains_alcohol,
     is_local_nz: item.is_local_nz,
     origin_story: item.origin_story ?? "",
+    // producers is a to-one embed (producer_id is a plain FK column, one
+    // producer per item), same shape as the checklist_templates(label)
+    // embed on the dashboard — a single object, not an array.
+    producer_name: item.producers?.name ?? "",
+    claim: item.claim ?? "",
     season_start_month: item.season_start_month ?? "",
     season_end_month: item.season_end_month ?? "",
     stocked: item.stocked,
@@ -170,7 +205,7 @@ export async function exportHostConsumablesCsv() {
   const { data } = await admin
     .from("host_consumables")
     .select(
-      "id, sku, name, item_type, unit, category, tier, sourcing, price_cents, cost_price_cents, is_local_nz, origin_story, stocked, quantity_on_hand, low_stock_threshold",
+      "id, sku, name, item_type, unit, category, tier, sourcing, price_cents, cost_price_cents, is_local_nz, stocked, quantity_on_hand, low_stock_threshold",
     )
     .order("category, name");
 
@@ -186,7 +221,6 @@ export async function exportHostConsumablesCsv() {
     "price_dollars",
     "cost_dollars",
     "is_local_nz",
-    "origin_story",
     "stocked",
     "quantity_on_hand",
     "low_stock_threshold",
@@ -204,7 +238,6 @@ export async function exportHostConsumablesCsv() {
     price_dollars: toDollars(c.price_cents),
     cost_dollars: toDollars(c.cost_price_cents),
     is_local_nz: c.is_local_nz,
-    origin_story: c.origin_story ?? "",
     stocked: c.stocked,
     quantity_on_hand: c.quantity_on_hand,
     low_stock_threshold: c.low_stock_threshold ?? "",
@@ -231,6 +264,8 @@ type CatalogueItemImportRow = {
   contains_alcohol: boolean;
   is_local_nz: boolean;
   origin_story: string | null;
+  producer_id: string | null;
+  claim: string | null;
   stocked: boolean;
   quantity_on_hand: number;
   low_stock_threshold: number | null;
@@ -250,6 +285,20 @@ export async function importCatalogueItemsCsv(formData: FormData) {
 
   const text = await file.text();
   const rawRows = parseCsvText(text);
+
+  const admin = createAdminClient();
+
+  // producer_name in the CSV must match a producers.name exactly —
+  // resolved against producers already in the table, never inserted here.
+  // Import producers.csv first; an unrecognised name is a row error, not
+  // a silent skip, so provenance can never get invented at catalogue
+  // import time.
+  const { data: existingProducers } = await admin
+    .from("producers")
+    .select("id, name");
+  const producersByName = new Map(
+    (existingProducers ?? []).map((p) => [p.name, p.id]),
+  );
 
   const errors: RowError[] = [];
   const parsed: CatalogueItemImportRow[] = [];
@@ -328,6 +377,28 @@ export async function importCatalogueItemsCsv(formData: FormData) {
       errors.push({ row, message: "season_end_month must be a whole number." });
     }
 
+    const producerName = (raw.producer_name ?? "").trim();
+    let producerId: string | null = null;
+    if (producerName) {
+      const found = producersByName.get(producerName);
+      if (!found) {
+        errors.push({
+          row,
+          message: `producer_name "${producerName}" doesn't match any producer in the producers table — import producers.csv first, or check the spelling matches the producer's own name exactly.`,
+        });
+      } else {
+        producerId = found;
+      }
+    }
+
+    const claim = (raw.claim ?? "").trim() || null;
+    if (claim && claim.length > 90) {
+      errors.push({
+        row,
+        message: `claim must be 90 characters or fewer (got ${claim.length}).`,
+      });
+    }
+
     if (errors.some((e) => e.row === row)) return;
 
     parsed.push({
@@ -341,6 +412,8 @@ export async function importCatalogueItemsCsv(formData: FormData) {
       contains_alcohol: parseBoolean(raw.contains_alcohol ?? ""),
       is_local_nz: parseBoolean(raw.is_local_nz ?? ""),
       origin_story: raw.origin_story?.trim() || null,
+      producer_id: producerId,
+      claim,
       stocked: parseBoolean(raw.stocked ?? ""),
       quantity_on_hand: quantity,
       low_stock_threshold: threshold,
@@ -355,7 +428,6 @@ export async function importCatalogueItemsCsv(formData: FormData) {
     redirect(`/admin/catalogue?error=${encodeURIComponent(formatRowErrors(errors))}`);
   }
 
-  const admin = createAdminClient();
   const withId = parsed.filter((r) => r.id);
   // supabase-js's upsert() includes any key present on the object — even
   // an `id: undefined` own-property — in the generated column list,
@@ -401,7 +473,6 @@ type HostConsumableImportRow = {
   price_cents: number;
   cost_price_cents: number | null;
   is_local_nz: boolean;
-  origin_story: string | null;
   stocked: boolean;
   quantity_on_hand: number;
   low_stock_threshold: number | null;
@@ -493,7 +564,6 @@ export async function importHostConsumablesCsv(formData: FormData) {
       price_cents: priceCents!,
       cost_price_cents: costCents,
       is_local_nz: parseBoolean(raw.is_local_nz ?? ""),
-      origin_story: raw.origin_story?.trim() || null,
       stocked: parseBoolean(raw.stocked ?? ""),
       quantity_on_hand: quantity,
       low_stock_threshold: threshold,
@@ -527,6 +597,126 @@ export async function importHostConsumablesCsv(formData: FormData) {
     const { error } = await admin
       .from("host_consumables")
       .upsert(withoutId, { onConflict: "sku" });
+    if (error) {
+      redirect(`/admin/catalogue?error=${encodeURIComponent(error.message)}`);
+    }
+  }
+
+  revalidatePath("/admin/catalogue");
+}
+
+// === producers ===
+//
+// Imported first, ahead of catalogue_items — catalogue_items.csv's
+// producer_name column is resolved against whatever's already in this
+// table at that point (see importCatalogueItemsCsv above), so a producer
+// has to exist here before anything can reference it.
+
+export async function exportProducersCsv() {
+  if (!(await requireAdmin())) redirect("/login");
+
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("producers")
+    .select("id, name, place, story, verified_at")
+    .order("name");
+
+  const columns = ["id", "name", "place", "story", "verified_at"];
+
+  const rows = (data ?? []).map((p) => ({
+    id: p.id,
+    name: p.name,
+    place: p.place,
+    story: p.story ?? "",
+    verified_at: p.verified_at ?? "",
+  }));
+
+  return toCsvText(rows, columns);
+}
+
+type ProducerImportRow = {
+  id?: string;
+  name: string;
+  place: string;
+  story: string | null;
+  verified_at: string | null;
+};
+
+export async function importProducersCsv(formData: FormData) {
+  if (!(await requireAdmin())) redirect("/login");
+
+  const file = formData.get("csv") as File | null;
+  if (!file || file.size === 0) {
+    redirect(`/admin/catalogue?error=${encodeURIComponent("Choose a CSV file first.")}`);
+  }
+
+  const text = await file.text();
+  const rawRows = parseCsvText(text);
+
+  const errors: RowError[] = [];
+  const parsed: ProducerImportRow[] = [];
+  const namesSeen = new Map<string, number>();
+
+  rawRows.forEach((raw, i) => {
+    const row = i + 2;
+    const name = (raw.name ?? "").trim();
+    const place = (raw.place ?? "").trim();
+
+    if (!name) errors.push({ row, message: "name is required." });
+    if (!place) errors.push({ row, message: "place is required." });
+
+    if (name) {
+      const firstRow = namesSeen.get(name);
+      if (firstRow) {
+        errors.push({
+          row,
+          message: `name "${name}" is a duplicate of row ${firstRow} in this file.`,
+        });
+      } else {
+        namesSeen.set(name, row);
+      }
+    }
+
+    const verifiedAtRaw = (raw.verified_at ?? "").trim();
+    if (verifiedAtRaw && Number.isNaN(Date.parse(verifiedAtRaw))) {
+      errors.push({ row, message: "verified_at must be a valid date/timestamp, or blank." });
+    }
+
+    if (errors.some((e) => e.row === row)) return;
+
+    parsed.push({
+      id: raw.id?.trim() || undefined,
+      name,
+      place,
+      story: raw.story?.trim() || null,
+      verified_at: verifiedAtRaw || null,
+    });
+  });
+
+  if (errors.length > 0) {
+    redirect(`/admin/catalogue?error=${encodeURIComponent(formatRowErrors(errors))}`);
+  }
+
+  const admin = createAdminClient();
+  const withId = parsed.filter((r) => r.id);
+  // Same supabase-js upsert() quirk as catalogue_items/host_consumables
+  // above — a declared `id: undefined` key still sends an explicit null.
+  const withoutId = parsed.filter((r) => !r.id).map((r) => {
+    const rest = { ...r };
+    delete rest.id;
+    return rest;
+  });
+
+  if (withId.length > 0) {
+    const { error } = await admin.from("producers").upsert(withId, { onConflict: "id" });
+    if (error) {
+      redirect(`/admin/catalogue?error=${encodeURIComponent(error.message)}`);
+    }
+  }
+  if (withoutId.length > 0) {
+    const { error } = await admin
+      .from("producers")
+      .upsert(withoutId, { onConflict: "name" });
     if (error) {
       redirect(`/admin/catalogue?error=${encodeURIComponent(error.message)}`);
     }

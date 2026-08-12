@@ -1,67 +1,67 @@
-sku,name,item_type,category,tier,unit,sourcing,price_cents,cost_cents,is_local_nz,origin_story,stocked,low_stock_threshold
-BR-BATH-001,"Toilet paper — Home-brand 2-ply, bulk",Toilet paper,Bathroom,Economy,roll,Wholesale,78,45,false,,true,12.0
-BR-BATH-002,Toilet paper — Purex Just Clean 3-ply,Toilet paper,Bathroom,Standard,roll,Wholesale,117,68,false,,true,12.0
-BR-BATH-003,"Toilet paper — Sorbent Double Length, quilted",Toilet paper,Bathroom,Premium,roll,Wholesale,169,98,false,,true,12.0
-BR-BATH-004,Hand soap — Generic pump soap,Hand soap,Bathroom,Economy,bottle,Wholesale,325,188,false,,true,12.0
-BR-BATH-005,Hand soap — Palmolive,Hand soap,Bathroom,Standard,bottle,Wholesale,520,300,false,,true,12.0
-BR-BATH-006,Hand soap — Ecostore botanical,Hand soap,Bathroom,Premium,bottle,Producer Trade,1235,618,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-BATH-007,Shampoo & conditioner (guest starter) — Generic sachets,Shampoo & conditioner (guest starter),Bathroom,Economy,set,Wholesale,52,30,false,,true,12.0
-BR-BATH-008,Shampoo & conditioner (guest starter) — Ecostore mini bottles,Shampoo & conditioner (guest starter),Bathroom,Standard,set,Producer Trade,455,228,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-BATH-009,Shampoo & conditioner (guest starter) — NZ boutique spa brand,Shampoo & conditioner (guest starter),Bathroom,Premium,set,Producer Trade,975,488,true,NZ boutique spa brand.,true,12.0
-BR-BATH-010,Body wash — Generic body wash,Body wash,Bathroom,Economy,bottle,Wholesale,364,210,false,,true,12.0
-BR-BATH-011,Body wash — Palmolive body wash,Body wash,Bathroom,Standard,bottle,Wholesale,585,338,false,,true,12.0
-BR-BATH-012,Body wash — Ecostore body wash,Body wash,Bathroom,Premium,bottle,Producer Trade,1105,552,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-BATH-013,Tissues — Generic box tissues,Tissues,Bathroom,Economy,box,Wholesale,286,165,false,,true,12.0
-BR-BATH-014,Tissues — Handee box tissues,Tissues,Bathroom,Standard,box,Wholesale,416,240,false,,true,12.0
-BR-BATH-015,Tissues — Sorbent box tissues,Tissues,Bathroom,Premium,box,Wholesale,546,315,false,,true,12.0
-BR-KIT-001,Dishwashing liquid — Generic dish liquid,Dishwashing liquid,Kitchen,Economy,bottle,Wholesale,260,150,false,,true,12.0
-BR-KIT-002,Dishwashing liquid — Sunlight,Dishwashing liquid,Kitchen,Standard,bottle,Wholesale,455,262,false,,true,12.0
-BR-KIT-003,Dishwashing liquid — Ecostore dish liquid,Dishwashing liquid,Kitchen,Premium,bottle,Producer Trade,845,422,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-KIT-004,"Bin liners — Generic bin liners, 50 pack",Bin liners,Kitchen,Economy,pack,Wholesale,585,338,false,,true,12.0
-BR-KIT-005,"Bin liners — Glad bin liners, 30 pack",Bin liners,Kitchen,Standard,pack,Wholesale,910,525,false,,true,12.0
-BR-KIT-006,"Bin liners — Ecopod biodegradable, 30 pack",Bin liners,Kitchen,Premium,pack,Wholesale,1430,825,false,,true,12.0
-BR-KIT-007,"Paper towels — Generic paper towel, 2 pack",Paper towels,Kitchen,Economy,2 pack,Wholesale,520,300,false,,true,12.0
-BR-KIT-008,"Paper towels — Handee paper towel, 2 pack",Paper towels,Kitchen,Standard,2 pack,Wholesale,715,412,false,,true,12.0
-BR-KIT-009,"Paper towels — Bamboo / eco paper towel, 2 pack",Paper towels,Kitchen,Premium,2 pack,Wholesale,1040,600,false,,true,12.0
-BR-KIT-010,"Tea towels (reusable) — Generic cotton, 2 pack",Tea towels (reusable),Kitchen,Economy,2 pack,Wholesale,780,450,false,,true,12.0
-BR-KIT-011,"Tea towels (reusable) — NZ cotton, 2 pack",Tea towels (reusable),Kitchen,Standard,2 pack,Producer Trade,1560,780,true,NZ-milled cotton.,true,12.0
-BR-KIT-012,"Tea towels (reusable) — NZ-made linen, branded, 2 pack",Tea towels (reusable),Kitchen,Premium,2 pack,Producer Trade,2860,1430,true,"NZ-made linen, branded for the property.",true,12.0
-BR-KIT-013,"Dish sponge / scourer — Generic, 3 pack",Dish sponge / scourer,Kitchen,Economy,3 pack,Wholesale,325,188,false,,true,12.0
-BR-KIT-014,"Dish sponge / scourer — Scotch-Brite, 3 pack",Dish sponge / scourer,Kitchen,Standard,3 pack,Wholesale,520,300,false,,true,12.0
-BR-KIT-015,"Dish sponge / scourer — Biodegradable / eco, 3 pack",Dish sponge / scourer,Kitchen,Premium,3 pack,Wholesale,845,488,false,,true,12.0
-BR-LDY-001,Laundry powder / pods — Generic powder,Laundry powder / pods,Laundry,Economy,pack,Wholesale,780,450,false,,true,12.0
-BR-LDY-002,Laundry powder / pods — Persil,Laundry powder / pods,Laundry,Standard,pack,Wholesale,1560,900,false,,true,12.0
-BR-LDY-003,Laundry powder / pods — Ecostore concentrate,Laundry powder / pods,Laundry,Premium,pack,Producer Trade,2080,1040,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-LDY-004,Fabric softener — Generic softener,Fabric softener,Laundry,Economy,bottle,Wholesale,455,262,false,,true,12.0
-BR-LDY-005,Fabric softener — Cuddly,Fabric softener,Laundry,Standard,bottle,Wholesale,715,412,false,,true,12.0
-BR-LDY-006,Fabric softener — Ecostore softener,Fabric softener,Laundry,Premium,bottle,Producer Trade,1105,552,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-WPS-001,Tea bags (starter 10s) — Generic tea bags,Tea bags (starter 10s),Welcome Pantry Starter,Economy,pack of 10,Wholesale,260,150,false,,true,12.0
-BR-WPS-002,Tea bags (starter 10s) — Bell Tea,Tea bags (starter 10s),Welcome Pantry Starter,Standard,pack of 10,Wholesale,455,262,true,Dunedin — NZ's oldest tea brand.,true,12.0
-BR-WPS-003,Tea bags (starter 10s) — Boutique loose-leaf sachets — Zealong NZ tea,Tea bags (starter 10s),Welcome Pantry Starter,Premium,pack of 10,Producer Trade,1040,520,true,Waikato — the only commercially grown tea in New Zealand.,true,12.0
-BR-WPS-004,Coffee (starter sachets/pods) — Generic instant sachets,Coffee (starter sachets/pods),Welcome Pantry Starter,Economy,pack,Wholesale,390,225,false,,true,12.0
-BR-WPS-005,Coffee (starter sachets/pods) — Nescafé,Coffee (starter sachets/pods),Welcome Pantry Starter,Standard,pack,Wholesale,650,375,false,,true,12.0
-BR-WPS-006,Coffee (starter sachets/pods) — NZ roastery pods — Coffee Supreme / Atomic,Coffee (starter sachets/pods),Welcome Pantry Starter,Premium,pack,Producer Trade,1235,618,true,Wellington — a defining NZ specialty roaster.,true,12.0
-BR-WPS-007,UHT milk (single-serve) — Generic UHT single-serve,UHT milk (single-serve),Welcome Pantry Starter,Economy,pack,Wholesale,325,188,false,,true,12.0
-BR-WPS-008,UHT milk (single-serve) — Anchor UHT,UHT milk (single-serve),Welcome Pantry Starter,Standard,pack,Wholesale,416,240,true,"NZ dairy, Fonterra-owned.",true,12.0
-BR-WPS-009,UHT milk (single-serve) — NZ organic UHT,UHT milk (single-serve),Welcome Pantry Starter,Premium,pack,Producer Trade,585,292,true,NZ-certified organic.,true,12.0
-BR-WPS-010,Sugar (starter pack) — Generic sachets,Sugar (starter pack),Welcome Pantry Starter,Economy,pack,Wholesale,195,112,false,,true,12.0
-BR-WPS-011,Sugar (starter pack) — Chelsea,Sugar (starter pack),Welcome Pantry Starter,Standard,pack,Wholesale,286,165,true,Auckland — refining sugar at Birkenhead since 1884.,true,12.0
-BR-WPS-012,Sugar (starter pack) — Chelsea raw / organic,Sugar (starter pack),Welcome Pantry Starter,Premium,pack,Wholesale,455,262,true,Auckland — refining sugar at Birkenhead since 1884.,true,12.0
-BR-WPS-013,Salt & pepper (starter twin) — Generic twin-pack,Salt & pepper (starter twin),Welcome Pantry Starter,Economy,twin pack,Wholesale,260,150,false,,true,12.0
-BR-WPS-014,Salt & pepper (starter twin) — Branded twin-pack,Salt & pepper (starter twin),Welcome Pantry Starter,Standard,twin pack,Wholesale,390,225,false,,true,12.0
-BR-WPS-015,Salt & pepper (starter twin) — NZ sea salt & gourmet pepper,Salt & pepper (starter twin),Welcome Pantry Starter,Premium,twin pack,Producer Trade,845,422,true,Marlborough — solar-evaporated at Lake Grassmere.,true,12.0
-BR-CLN-001,Multi-surface spray — Generic spray,Multi-surface spray,Cleaning & Maintenance,Economy,bottle,Wholesale,390,225,false,,true,12.0
-BR-CLN-002,Multi-surface spray — Spray n Wipe,Multi-surface spray,Cleaning & Maintenance,Standard,bottle,Wholesale,585,338,false,,true,12.0
-BR-CLN-003,Multi-surface spray — Ecostore multi-surface,Multi-surface spray,Cleaning & Maintenance,Premium,bottle,Producer Trade,910,455,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-CLN-004,Glass cleaner — Generic glass cleaner,Glass cleaner,Cleaning & Maintenance,Economy,bottle,Wholesale,390,225,false,,true,12.0
-BR-CLN-005,Glass cleaner — Windex,Glass cleaner,Cleaning & Maintenance,Standard,bottle,Wholesale,585,338,false,,true,12.0
-BR-CLN-006,Glass cleaner — Ecostore glass cleaner,Glass cleaner,Cleaning & Maintenance,Premium,bottle,Producer Trade,845,422,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-CLN-007,Disinfectant wipes — Generic wipes,Disinfectant wipes,Cleaning & Maintenance,Economy,pack,Wholesale,455,262,false,,true,12.0
-BR-CLN-008,Disinfectant wipes — Chux wipes,Disinfectant wipes,Cleaning & Maintenance,Standard,pack,Wholesale,650,375,false,,true,12.0
-BR-CLN-009,Disinfectant wipes — Eco-compostable wipes,Disinfectant wipes,Cleaning & Maintenance,Premium,pack,Wholesale,975,562,false,,true,12.0
-BR-CLN-010,Toilet cleaner — Generic toilet cleaner,Toilet cleaner,Cleaning & Maintenance,Economy,bottle,Wholesale,390,225,false,,true,12.0
-BR-CLN-011,Toilet cleaner — Domestos,Toilet cleaner,Cleaning & Maintenance,Standard,bottle,Wholesale,585,338,false,,true,12.0
-BR-CLN-012,Toilet cleaner — Ecostore toilet cleaner,Toilet cleaner,Cleaning & Maintenance,Premium,bottle,Producer Trade,845,422,true,"Auckland — plant-based, NZ-made, carbon-neutral certified.",true,12.0
-BR-CLN-013,Hand sanitiser (top-up) — Generic sanitiser,Hand sanitiser (top-up),Cleaning & Maintenance,Economy,bottle,Wholesale,325,188,false,,true,12.0
-BR-CLN-014,Hand sanitiser (top-up) — Branded sanitiser,Hand sanitiser (top-up),Cleaning & Maintenance,Standard,bottle,Wholesale,520,300,false,,true,12.0
-BR-CLN-015,Hand sanitiser (top-up) — NZ-made botanical sanitiser,Hand sanitiser (top-up),Cleaning & Maintenance,Premium,bottle,Producer Trade,975,488,true,NZ-made botanical formula.,true,12.0
+sku,name,item_type,category,tier,unit,sourcing,price_cents,cost_cents,is_local_nz,stocked,low_stock_threshold
+BR-BATH-001,"Toilet paper — Home-brand 2-ply, bulk",Toilet paper,Bathroom,Economy,roll,Wholesale,78,45,false,true,12.0
+BR-BATH-002,Toilet paper — Purex Just Clean 3-ply,Toilet paper,Bathroom,Standard,roll,Wholesale,117,68,false,true,12.0
+BR-BATH-003,"Toilet paper — Sorbent Double Length, quilted",Toilet paper,Bathroom,Premium,roll,Wholesale,169,98,false,true,12.0
+BR-BATH-004,Hand soap — Generic pump soap,Hand soap,Bathroom,Economy,bottle,Wholesale,325,188,false,true,12.0
+BR-BATH-005,Hand soap — Palmolive,Hand soap,Bathroom,Standard,bottle,Wholesale,520,300,false,true,12.0
+BR-BATH-006,Hand soap — Ecostore botanical,Hand soap,Bathroom,Premium,bottle,Producer Trade,1235,618,true,true,12.0
+BR-BATH-007,Shampoo & conditioner (guest starter) — Generic sachets,Shampoo & conditioner (guest starter),Bathroom,Economy,set,Wholesale,52,30,false,true,12.0
+BR-BATH-008,Shampoo & conditioner (guest starter) — Ecostore mini bottles,Shampoo & conditioner (guest starter),Bathroom,Standard,set,Producer Trade,455,228,true,true,12.0
+BR-BATH-009,Shampoo & conditioner (guest starter) — NZ boutique spa brand,Shampoo & conditioner (guest starter),Bathroom,Premium,set,Producer Trade,975,488,true,true,12.0
+BR-BATH-010,Body wash — Generic body wash,Body wash,Bathroom,Economy,bottle,Wholesale,364,210,false,true,12.0
+BR-BATH-011,Body wash — Palmolive body wash,Body wash,Bathroom,Standard,bottle,Wholesale,585,338,false,true,12.0
+BR-BATH-012,Body wash — Ecostore body wash,Body wash,Bathroom,Premium,bottle,Producer Trade,1105,552,true,true,12.0
+BR-BATH-013,Tissues — Generic box tissues,Tissues,Bathroom,Economy,box,Wholesale,286,165,false,true,12.0
+BR-BATH-014,Tissues — Handee box tissues,Tissues,Bathroom,Standard,box,Wholesale,416,240,false,true,12.0
+BR-BATH-015,Tissues — Sorbent box tissues,Tissues,Bathroom,Premium,box,Wholesale,546,315,false,true,12.0
+BR-KIT-001,Dishwashing liquid — Generic dish liquid,Dishwashing liquid,Kitchen,Economy,bottle,Wholesale,260,150,false,true,12.0
+BR-KIT-002,Dishwashing liquid — Sunlight,Dishwashing liquid,Kitchen,Standard,bottle,Wholesale,455,262,false,true,12.0
+BR-KIT-003,Dishwashing liquid — Ecostore dish liquid,Dishwashing liquid,Kitchen,Premium,bottle,Producer Trade,845,422,true,true,12.0
+BR-KIT-004,"Bin liners — Generic bin liners, 50 pack",Bin liners,Kitchen,Economy,pack,Wholesale,585,338,false,true,12.0
+BR-KIT-005,"Bin liners — Glad bin liners, 30 pack",Bin liners,Kitchen,Standard,pack,Wholesale,910,525,false,true,12.0
+BR-KIT-006,"Bin liners — Ecopod biodegradable, 30 pack",Bin liners,Kitchen,Premium,pack,Wholesale,1430,825,false,true,12.0
+BR-KIT-007,"Paper towels — Generic paper towel, 2 pack",Paper towels,Kitchen,Economy,2 pack,Wholesale,520,300,false,true,12.0
+BR-KIT-008,"Paper towels — Handee paper towel, 2 pack",Paper towels,Kitchen,Standard,2 pack,Wholesale,715,412,false,true,12.0
+BR-KIT-009,"Paper towels — Bamboo / eco paper towel, 2 pack",Paper towels,Kitchen,Premium,2 pack,Wholesale,1040,600,false,true,12.0
+BR-KIT-010,"Tea towels (reusable) — Generic cotton, 2 pack",Tea towels (reusable),Kitchen,Economy,2 pack,Wholesale,780,450,false,true,12.0
+BR-KIT-011,"Tea towels (reusable) — NZ cotton, 2 pack",Tea towels (reusable),Kitchen,Standard,2 pack,Producer Trade,1560,780,true,true,12.0
+BR-KIT-012,"Tea towels (reusable) — NZ-made linen, branded, 2 pack",Tea towels (reusable),Kitchen,Premium,2 pack,Producer Trade,2860,1430,true,true,12.0
+BR-KIT-013,"Dish sponge / scourer — Generic, 3 pack",Dish sponge / scourer,Kitchen,Economy,3 pack,Wholesale,325,188,false,true,12.0
+BR-KIT-014,"Dish sponge / scourer — Scotch-Brite, 3 pack",Dish sponge / scourer,Kitchen,Standard,3 pack,Wholesale,520,300,false,true,12.0
+BR-KIT-015,"Dish sponge / scourer — Biodegradable / eco, 3 pack",Dish sponge / scourer,Kitchen,Premium,3 pack,Wholesale,845,488,false,true,12.0
+BR-LDY-001,Laundry powder / pods — Generic powder,Laundry powder / pods,Laundry,Economy,pack,Wholesale,780,450,false,true,12.0
+BR-LDY-002,Laundry powder / pods — Persil,Laundry powder / pods,Laundry,Standard,pack,Wholesale,1560,900,false,true,12.0
+BR-LDY-003,Laundry powder / pods — Ecostore concentrate,Laundry powder / pods,Laundry,Premium,pack,Producer Trade,2080,1040,true,true,12.0
+BR-LDY-004,Fabric softener — Generic softener,Fabric softener,Laundry,Economy,bottle,Wholesale,455,262,false,true,12.0
+BR-LDY-005,Fabric softener — Cuddly,Fabric softener,Laundry,Standard,bottle,Wholesale,715,412,false,true,12.0
+BR-LDY-006,Fabric softener — Ecostore softener,Fabric softener,Laundry,Premium,bottle,Producer Trade,1105,552,true,true,12.0
+BR-WPS-001,Tea bags (starter 10s) — Generic tea bags,Tea bags (starter 10s),Welcome Pantry Starter,Economy,pack of 10,Wholesale,260,150,false,true,12.0
+BR-WPS-002,Tea bags (starter 10s) — Bell Tea,Tea bags (starter 10s),Welcome Pantry Starter,Standard,pack of 10,Wholesale,455,262,true,true,12.0
+BR-WPS-003,Tea bags (starter 10s) — Boutique loose-leaf sachets — Zealong NZ tea,Tea bags (starter 10s),Welcome Pantry Starter,Premium,pack of 10,Producer Trade,1040,520,true,true,12.0
+BR-WPS-004,Coffee (starter sachets/pods) — Generic instant sachets,Coffee (starter sachets/pods),Welcome Pantry Starter,Economy,pack,Wholesale,390,225,false,true,12.0
+BR-WPS-005,Coffee (starter sachets/pods) — Nescafé,Coffee (starter sachets/pods),Welcome Pantry Starter,Standard,pack,Wholesale,650,375,false,true,12.0
+BR-WPS-006,Coffee (starter sachets/pods) — NZ roastery pods — Coffee Supreme / Atomic,Coffee (starter sachets/pods),Welcome Pantry Starter,Premium,pack,Producer Trade,1235,618,true,true,12.0
+BR-WPS-007,UHT milk (single-serve) — Generic UHT single-serve,UHT milk (single-serve),Welcome Pantry Starter,Economy,pack,Wholesale,325,188,false,true,12.0
+BR-WPS-008,UHT milk (single-serve) — Anchor UHT,UHT milk (single-serve),Welcome Pantry Starter,Standard,pack,Wholesale,416,240,true,true,12.0
+BR-WPS-009,UHT milk (single-serve) — NZ organic UHT,UHT milk (single-serve),Welcome Pantry Starter,Premium,pack,Producer Trade,585,292,true,true,12.0
+BR-WPS-010,Sugar (starter pack) — Generic sachets,Sugar (starter pack),Welcome Pantry Starter,Economy,pack,Wholesale,195,112,false,true,12.0
+BR-WPS-011,Sugar (starter pack) — Chelsea,Sugar (starter pack),Welcome Pantry Starter,Standard,pack,Wholesale,286,165,true,true,12.0
+BR-WPS-012,Sugar (starter pack) — Chelsea raw / organic,Sugar (starter pack),Welcome Pantry Starter,Premium,pack,Wholesale,455,262,true,true,12.0
+BR-WPS-013,Salt & pepper (starter twin) — Generic twin-pack,Salt & pepper (starter twin),Welcome Pantry Starter,Economy,twin pack,Wholesale,260,150,false,true,12.0
+BR-WPS-014,Salt & pepper (starter twin) — Branded twin-pack,Salt & pepper (starter twin),Welcome Pantry Starter,Standard,twin pack,Wholesale,390,225,false,true,12.0
+BR-WPS-015,Salt & pepper (starter twin) — NZ sea salt & gourmet pepper,Salt & pepper (starter twin),Welcome Pantry Starter,Premium,twin pack,Producer Trade,845,422,true,true,12.0
+BR-CLN-001,Multi-surface spray — Generic spray,Multi-surface spray,Cleaning & Maintenance,Economy,bottle,Wholesale,390,225,false,true,12.0
+BR-CLN-002,Multi-surface spray — Spray n Wipe,Multi-surface spray,Cleaning & Maintenance,Standard,bottle,Wholesale,585,338,false,true,12.0
+BR-CLN-003,Multi-surface spray — Ecostore multi-surface,Multi-surface spray,Cleaning & Maintenance,Premium,bottle,Producer Trade,910,455,true,true,12.0
+BR-CLN-004,Glass cleaner — Generic glass cleaner,Glass cleaner,Cleaning & Maintenance,Economy,bottle,Wholesale,390,225,false,true,12.0
+BR-CLN-005,Glass cleaner — Windex,Glass cleaner,Cleaning & Maintenance,Standard,bottle,Wholesale,585,338,false,true,12.0
+BR-CLN-006,Glass cleaner — Ecostore glass cleaner,Glass cleaner,Cleaning & Maintenance,Premium,bottle,Producer Trade,845,422,true,true,12.0
+BR-CLN-007,Disinfectant wipes — Generic wipes,Disinfectant wipes,Cleaning & Maintenance,Economy,pack,Wholesale,455,262,false,true,12.0
+BR-CLN-008,Disinfectant wipes — Chux wipes,Disinfectant wipes,Cleaning & Maintenance,Standard,pack,Wholesale,650,375,false,true,12.0
+BR-CLN-009,Disinfectant wipes — Eco-compostable wipes,Disinfectant wipes,Cleaning & Maintenance,Premium,pack,Wholesale,975,562,false,true,12.0
+BR-CLN-010,Toilet cleaner — Generic toilet cleaner,Toilet cleaner,Cleaning & Maintenance,Economy,bottle,Wholesale,390,225,false,true,12.0
+BR-CLN-011,Toilet cleaner — Domestos,Toilet cleaner,Cleaning & Maintenance,Standard,bottle,Wholesale,585,338,false,true,12.0
+BR-CLN-012,Toilet cleaner — Ecostore toilet cleaner,Toilet cleaner,Cleaning & Maintenance,Premium,bottle,Producer Trade,845,422,true,true,12.0
+BR-CLN-013,Hand sanitiser (top-up) — Generic sanitiser,Hand sanitiser (top-up),Cleaning & Maintenance,Economy,bottle,Wholesale,325,188,false,true,12.0
+BR-CLN-014,Hand sanitiser (top-up) — Branded sanitiser,Hand sanitiser (top-up),Cleaning & Maintenance,Standard,bottle,Wholesale,520,300,false,true,12.0
+BR-CLN-015,Hand sanitiser (top-up) — NZ-made botanical sanitiser,Hand sanitiser (top-up),Cleaning & Maintenance,Premium,bottle,Producer Trade,975,488,true,true,12.0

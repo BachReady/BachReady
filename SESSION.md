@@ -1,5 +1,62 @@
 # Session handoff
 
+## Producer provenance (migration 0028) — written, NOT yet applied — 2026-08-12
+
+Structured provenance to replace catalogue_items' free-text `origin_story`
+— one prose field per item meant every entry was written differently and
+"place" could never be reliably pulled back out of it, which matters once
+you're past a couple dozen items (we're at 364). Full proposal confirmed
+and built: a real `producers` table, not the flat-columns shortcut.
+
+**Not applied to the live DB yet** — code and migration are done and
+pushed to `main`, but per your call, I don't have live DB access from
+this environment (no linked Supabase CLI session, no access token, no
+connection string reachable here). You run the SQL yourself, same as
+every migration so far. Exact anon-session proof steps (with pass/fail
+for each) are in `producer-provenance-migration-verification.md` at repo
+root — **run it before trusting this is live**, don't take the migration
+succeeding silently as proof; that's exactly the failure mode the
+grant-vs-RLS gotcha below has caused before with zero visible error.
+
+Schema (migration `0028_producer_provenance.sql`):
+- **`producers`**: `id, name (unique), place, story, verified_at,
+  created_at`. RLS enabled, one policy — anon+authenticated can `select`
+  (storefront is public), no insert/update/delete policy at all, so
+  writes are service-role (CSV importer) only. Grants explicitly
+  revoked-then-re-granted (select only) rather than left on whatever the
+  project's default privileges happen to be for a new table.
+- **`catalogue_items.producer_id`** (nullable FK to producers) and
+  **`claim`** (nullable, ≤90 chars, checked at both the DB and the CSV
+  importer) — both explicitly granted select/insert/update to
+  anon/authenticated, since catalogue_items has been column-locked since
+  migration 0009 and new columns don't inherit that grant automatically
+  (this exact gotcha is why the verification file above matters — a
+  missed grant here fails silently as "page shows nothing," not as a
+  migration error).
+- **`packages.curator_note`** (nullable) — no grant needed, `packages` has
+  never been column-locked.
+- **`host_consumables.origin_story`** — dropped outright, not replaced.
+  host_consumables was never going to get a producer concept; carrying a
+  second unused provenance model made no sense. `host_consumables.csv`
+  in the repo already has this column stripped to match.
+
+Admin CSV import/export (`src/app/admin/(gated)/catalogue/`):
+extended the existing importer, not a new one. `producers.csv` import (new
+section on the admin catalogue screen) must run **before**
+`catalogue_items.csv` — the catalogue importer resolves each row's
+`producer_name` against producers already in the table and rejects the
+row (not a silent skip) if the name doesn't match exactly, so provenance
+can never get invented at import time the way a free-text field invited.
+`catalogue_items.csv` export now includes `producer_name` (joined) and
+`claim`; host_consumables export/import both drop `origin_story`.
+
+**Deliberately not done — content, not code**: `producers.csv` in the
+repo is header-only (no real producer rows), and `catalogue_items.csv` is
+untouched (no item references a producer yet). Writing real,
+gazetteer-verified producer entries for a meaningful slice of 364 items is
+a separate pass — same reasoning as not inventing origin_story ever was,
+just formalized: don't fabricate provenance to fill a column.
+
 ## Repo now on GitHub — 2026-08-12
 
 The repo is now on GitHub at `github.com/BachReady/BachReady`, with local
