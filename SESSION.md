@@ -1,6 +1,6 @@
 # Session handoff
 
-## Producer provenance (migration 0028) — written, NOT yet applied — 2026-08-12
+## Producer provenance (migration 0028) — applied and verified live — 2026-08-12
 
 Structured provenance to replace catalogue_items' free-text `origin_story`
 — one prose field per item meant every entry was written differently and
@@ -8,15 +8,17 @@ Structured provenance to replace catalogue_items' free-text `origin_story`
 you're past a couple dozen items (we're at 364). Full proposal confirmed
 and built: a real `producers` table, not the flat-columns shortcut.
 
-**Not applied to the live DB yet** — code and migration are done and
-pushed to `main`, but per your call, I don't have live DB access from
-this environment (no linked Supabase CLI session, no access token, no
-connection string reachable here). You run the SQL yourself, same as
-every migration so far. Exact anon-session proof steps (with pass/fail
-for each) are in `producer-provenance-migration-verification.md` at repo
-root — **run it before trusting this is live**, don't take the migration
-succeeding silently as proof; that's exactly the failure mode the
-grant-vs-RLS gotcha below has caused before with zero visible error.
+**Migration run, all four required checks in
+`producer-provenance-migration-verification.md` passed live** (you ran
+these yourself against a real anon session — I don't have DB access from
+this environment): catalogue_items' `producer_id`/`claim` columns readable
+by anon (values `null`, as expected — nothing backfilled yet); a throwaway
+producers row was insertable via the service role, then readable back by
+anon (RLS + grant both correct); an anon insert attempt to `producers`
+returned `401` (writes correctly blocked); throwaway row cleaned up
+afterward with zero left behind. The optional authenticated/PM read
+spot-check was offered and skipped — check 1 passing already covers it,
+since the grant statement targets `anon, authenticated` in one line.
 
 Schema (migration `0028_producer_provenance.sql`):
 - **`producers`**: `id, name (unique), place, story, verified_at,
