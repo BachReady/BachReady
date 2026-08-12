@@ -1,5 +1,10 @@
 # Session handoff
 
+## Repo now on GitHub — 2026-08-12
+
+The repo is now on GitHub at `github.com/BachReady/BachReady`, with local
+`main` pushed and tracking `origin/main`.
+
 ## End of day — 2026-08-10
 
 Working tree clean, everything committed, HEAD at `17e3792`. All
