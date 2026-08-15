@@ -40,6 +40,7 @@ export default async function AdminLayout({
             <Link href="/admin/visits">Unclaimed visits</Link>
             <Link href="/admin/insights">Insights</Link>
             <Link href="/admin/catalogue">Catalogue</Link>
+            <Link href="/admin/packages">Packages</Link>
           </nav>
           <form action={signOut}>
             <button

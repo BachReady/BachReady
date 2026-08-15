@@ -8,7 +8,7 @@ type Package = {
   name: string;
   tagline: string | null;
   price_cents: number;
-  item_labels: string[];
+  curator_note: string | null;
   is_local_nz: boolean;
   origin_story: string | null;
 };
@@ -151,17 +151,8 @@ export function OrderTabs({
                   {formatPrice(p.price_cents)}
                 </span>
               </div>
-              {p.item_labels.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {p.item_labels.map((label) => (
-                    <span
-                      key={label}
-                      className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-600"
-                    >
-                      {label}
-                    </span>
-                  ))}
-                </div>
+              {p.curator_note && (
+                <p className="mt-2 text-sm text-neutral-600">{p.curator_note}</p>
               )}
               {p.is_local_nz && (
                 <p className="mt-2 text-xs font-medium text-green-700">
