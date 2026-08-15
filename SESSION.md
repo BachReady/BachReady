@@ -1,5 +1,113 @@
 # Session handoff
 
+## Admin package builder (migration 0029) — shipped and verified live — 2026-08-15
+
+Packages move from PM-editable (name/price/free-text labels, never
+actually linked to real catalogue items) to a real admin-only build
+flow. Prompted by a straight question — "is the package-building
+mechanism actually functional?" — the honest answer at the time was no:
+the only rows `package_items` ever had came from migration 0007's
+hardcoded seed inserts for the three starter packages, now retired.
+Nothing in the app, PM or admin, had ever written to that table.
+
+Product decision behind the rebuild: BachReady builds every package
+centrally, guests buy them and PMs/hosts buy them as gifts, nobody
+downstream edits contents. Two requirements followed and both are now
+enforced at the schema layer, not just in the UI:
+
+- **A package can't be published with zero contents.** `packages` gets
+  a real `published` boolean, separate from the existing `retired` flag
+  (draft vs. withdrawn are different states, conflating them would make
+  admin UI wording lie). A trigger blocks `published = true` while
+  `package_items` is empty for that package, and a second trigger
+  auto-drops `published` back to `false` if a package's last item is
+  removed — the "live, zero items" state doesn't exist, not even
+  transiently. This closes a real silent-failure gap: before this,
+  emptied `order_line_package_items` from a checkout with no error
+  anywhere.
+- **Editing a package can never rewrite a past order.** Confirmed, not
+  assumed: `order_line_package_items` has no FK back to `package_items`
+  at all, and the only thing that ever writes it is a single `AFTER
+  INSERT ON order_lines` trigger. Verified live with a real throwaway
+  order — placed an order against a package, then edited that package's
+  price, its curator_note, and its contents (removed one item, changed
+  another's quantity, added a new one). The placed order's
+  `unit_price_cents` and `order_line_package_items` were both
+  byte-for-byte unchanged afterward. 14/14 verification checks passed;
+  full list and methodology in this session's transcript, not
+  duplicated here.
+
+`item_labels` (free-text chips, never linked to anything real) is
+dropped outright — superseded by `curator_note`, which migration 0028
+had already added to the schema but never wired into any UI or query.
+Finishing that connection, not adding a new field. A
+`contents_updated_at`/`summary_updated_at` pair drives a staleness
+badge in the new admin screen when contents change after the summary
+was last edited, so a rewritten package can't silently drift out of
+sync with its own written description.
+
+New `/admin/packages` screen: search-and-add catalogue items with
+quantity, a permanent "computed from contents vs. selling price"
+comparison so margin drift from changing contents is visible instead of
+silent, publish/retire lifecycle controls, and hard-delete blocked (in
+favor of retire) for any package with real order history — the same
+`order_lines` XOR-constraint hazard migration 0023 already hit once,
+checked here before removing PM write access, not discovered by
+breaking it live again.
+
+PM `/catalogue` screen keeps `catalogue_items` management only; package
+CRUD and CSV import/export removed — confirmed via full grep first that
+nothing with order history depended on that code path, so this was a
+safe removal, not a soft-retire situation.
+
+Merged to `main` (`56d6898`) after the live verification pass above.
+
+## Real gap found while testing this: there is no "forgot password" flow
+
+Not part of tonight's build — surfaced because the real admin password
+got lost mid-session and had to be recovered by hand. There is no
+password-reset UI, no reset-email flow, no `/auth/callback` route —
+nothing. The only way back in today is a one-off script against the
+service-role key: set a temporary password directly via the Supabase
+admin API, flip `accounts.must_change_password = true`, and let the
+already-built `/admin/set-password` screen force a real one on next
+login. That screen exists and works — it's the *path in* that's
+missing.
+
+This matters beyond tonight: a real host or PM who forgets their
+password has no self-service way back into their account at all. Worth
+treating as a real gap to close, not a one-off inconvenience — probably
+belongs on the build-order list alongside Stripe, not as a someday item.
+
+## Test login walkthrough infrastructure — created, not cleaned up (deliberately)
+
+Three throwaway-but-persistent accounts exist for manually walking
+through every portal: `test-pm@bachready.test` (role `pm`, owns "PM
+Test Property"), `test-host@bachready.test` (role `owner`, owns "Host
+Test Property"), `test-vendor@bachready.test` (role `vendor`, assigned
+to both properties). Each property has one booking, so both have a real
+guest ordering link. Passwords were generated and shared directly, not
+committed anywhere in the repo — same discipline as the real account
+passwords earlier this project (2026-08-10 entry below).
+
+Unlike every other piece of throwaway test data this project has
+created and torn down, this batch is intentionally **left in place** —
+it's infrastructure for the next task, not leftover debris. Both
+properties' guest links currently show zero packages, since the only
+three that ever existed are retired and the verification package from
+tonight was cleaned up after its checks passed — building a real
+package via the new `/admin/packages` screen is the natural first thing
+to try against this setup.
+
+## Next up: full page/workflow walkthrough (not a coding task yet)
+
+Stated reason: the app is glitchy and needs polish. Plan is to click
+through every page and workflow across all four portals (PM, host,
+vendor, admin) plus the guest ordering flow, using the test logins
+above, and log concrete observations rather than fixing anything
+in-flight — triage and prioritize once the full list exists, rather
+than patching whatever's hit first.
+
 ## Producer provenance (migration 0028) — applied and verified live — 2026-08-12
 
 Structured provenance to replace catalogue_items' free-text `origin_story`
